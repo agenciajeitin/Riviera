@@ -1,0 +1,209 @@
+/* Local typography — QuicheSans, Audrey, Century Gothic / Gothic */
+
+@font-face {
+  font-family: Gothic;
+  src: url("/fonts/gothic-a95929.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Gothicb;
+  src: url("/fonts/gothicb-a95928.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Gothici;
+  src: url("/fonts/gothici-a95938.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Gothicb 0";
+  src: url("/fonts/gothicb0-a9592a.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Gothicbi;
+  src: url("/fonts/gothicbi-a9593a.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Century Gothic;
+  src: url("/fonts/century-gothic-a95943.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Centurygothic;
+  src: url("/fonts/centurygothic-a9595c.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Audrey;
+  src: url("/fonts/audrey-normal-a95917.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Audrey;
+  src: url("/fonts/audrey-boldoblique-a95918.otf") format("opentype");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Audrey;
+  src: url("/fonts/audrey-medium-a9591b.otf") format("opentype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Audrey;
+  src: url("/fonts/audrey-bold-a95919.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Audrey;
+  src: url("/fonts/audrey-mediumoblique-a9591a.otf") format("opentype");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Quichesans;
+  src: url("/fonts/quichesans-bold-a95954.otf") format("opentype"), url("/fonts/quichesans-extrabold-a9595f.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Quichesans;
+  src: url("/fonts/quichesans-light-a95960.otf") format("opentype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Quichesans;
+  src: url("/fonts/quichesans-extrabolditalic-a9594e.otf") format("opentype"), url("/fonts/quichesans-bolditalic-a95967.otf") format("opentype");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Quichesans;
+  src: url("/fonts/quichesans-thin-a95966.otf") format("opentype");
+  font-weight: 100;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Quichesans;
+  src: url("/fonts/quichesans-medium-a95964.otf") format("opentype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Quichesans;
+  src: url("/fonts/quichesans-blackitalic-a95961.otf") format("opentype");
+  font-weight: 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Quichesans;
+  src: url("/fonts/quichesans-black-a95962.otf") format("opentype");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Quichesans;
+  src: url("/fonts/quichesans-mediumitalic-a95965.otf") format("opentype");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Quichesans;
+  src: url("/fonts/quichesans-thinitalic-a9596a.otf") format("opentype");
+  font-weight: 100;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Quichesans;
+  src: url("/fonts/quichesans-lightitalic-a95963.otf") format("opentype");
+  font-weight: 300;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Quichesans;
+  src: url("/fonts/quichesans-italic-a95969.otf") format("opentype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Quichesans;
+  src: url("/fonts/quichesans-regular-a95968.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Quichesans-new;
+  src: url("/fonts/quichesans-regular-2-a95987.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Quichesans 2";
+  src: url("/fonts/quichesans-regular-2-a95987.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
