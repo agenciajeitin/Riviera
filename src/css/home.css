@@ -7,11 +7,19 @@
    - Micro-interações de cortina (padrão animations.css)
    ============================================================ */
 
+.home__page {
+  position: relative;
+  width: 100%;
+  background-color: #1f1610;
+}
+
 .home__hero {
   --home-px: clamp(24px, 3.5vw, 64px);
   --home-py: clamp(20px, 2.2vw, 36px);
 
-  position: relative;
+  position: sticky;
+  top: 0;
+  z-index: 1;
   width: 100%;
   height: 100vh;
   height: 100svh;
@@ -200,9 +208,43 @@
   outline-offset: 3px;
 }
 
+/* Grupo de ações — canto superior direito (Fontes + Book Appointment) */
+.home__top-actions {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.home__fonts-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: clamp(9px, 0.68vw, 11px) clamp(12px, 1vw, 16px);
+  border: 1px solid rgba(255, 247, 240, 0.2);
+  border-radius: 999px;
+  background: rgba(255, 247, 240, 0.08);
+  color: rgba(255, 247, 240, 0.88);
+  font-family: "Century Gothic", "Gothic", Arial, sans-serif;
+  font-size: clamp(11.5px, 0.78vw, 13px);
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  backdrop-filter: blur(18px) saturate(145%);
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+.home__fonts-link:hover {
+  background: rgba(255, 247, 240, 0.94);
+  border-color: #fff7f0;
+  color: #382718;
+}
+
 /* CTA — canto superior direito (glass no padrão da pill + branco no hover) */
 .home__cta {
-  justify-self: end;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -567,6 +609,148 @@
   outline-offset: 2px;
 }
 
+/* ============ SESSÃO 2: FOLHA BRANCA ARREDONDADA ============ */
+.home__intro {
+  --home-px: clamp(24px, 3.5vw, 64px);
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  background-color: #ffffff;
+  color: #382718;
+  border-top-left-radius: clamp(28px, 3.2vw, 52px);
+  border-top-right-radius: clamp(28px, 3.2vw, 52px);
+  box-shadow: 0 -24px 60px rgba(15, 9, 4, 0.28);
+  padding: clamp(80px, 9.5vw, 150px) var(--home-px) clamp(96px, 11vw, 175px);
+  overflow: hidden;
+}
+
+.home__intro-inner {
+  width: 100%;
+  margin: 0 auto;
+}
+
+.home__intro-mobile {
+  display: none;
+}
+
+.home__intro-heading {
+  margin: 0;
+  color: #382718;
+  font-family: "Albra", Georgia, serif;
+  font-size: clamp(44px, 8.2vw, 176px);
+  font-weight: 400;
+  line-height: 1.02;
+  text-align: center;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.home__intro-spread {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 2.5vw, 48px);
+  margin: 0.2vw 0;
+}
+
+.home__intro-photo {
+  height: clamp(52px, 7.5vw, 160px);
+  width: auto;
+  display: block;
+  object-fit: cover;
+  border-radius: clamp(12px, 1.35vw, 24px);
+  flex-shrink: 0;
+}
+
+.home__intro-heading--inline {
+  margin: 0;
+}
+
+.home__intro-heading--last {
+  text-align: center;
+}
+
+/* ============ BARRA DE ROLAGEM CUSTOMIZADA (APENAS PILL GLASS BRANCA) ============ */
+.home__scrollbar {
+  position: fixed;
+  top: 0;
+  right: 10px;
+  bottom: 0;
+  width: 14px;
+  z-index: 90;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+}
+
+.home__scrollbar-pill {
+  position: absolute;
+  top: 0;
+  width: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.65),
+    0 4px 14px rgba(20, 12, 6, 0.24);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  opacity: 0.62;
+  pointer-events: auto;
+  cursor: grab;
+  will-change: transform, width, opacity;
+  transition:
+    width 0.22s ease,
+    opacity 0.3s ease,
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.home__scrollbar.is-active .home__scrollbar-pill,
+.home__scrollbar-pill:hover {
+  opacity: 0.96;
+  width: 9px;
+  background: rgba(255, 255, 255, 0.56);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.8),
+    0 6px 18px rgba(20, 12, 6, 0.28);
+}
+
+.home__scrollbar.is-dragging .home__scrollbar-pill {
+  cursor: grabbing;
+  width: 9px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+/* Adaptação automática sobre seções de fundo claro (.nav--dark) */
+.home__scrollbar.is-on-light .home__scrollbar-pill {
+  background: rgba(56, 39, 24, 0.34);
+  border-color: rgba(56, 39, 24, 0.45);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.28),
+    0 4px 14px rgba(20, 12, 6, 0.16);
+}
+
+.home__scrollbar.is-on-light.is-active .home__scrollbar-pill,
+.home__scrollbar.is-on-light .home__scrollbar-pill:hover {
+  background: rgba(56, 39, 24, 0.52);
+  border-color: rgba(56, 39, 24, 0.62);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.35),
+    0 6px 18px rgba(20, 12, 6, 0.2);
+}
+
+.home__scrollbar.is-on-light.is-dragging .home__scrollbar-pill {
+  background: rgba(56, 39, 24, 0.68);
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .home__scrollbar {
+    display: none;
+  }
+}
+
 /* ============ RESPONSIVO (mesmos breakpoints do kalm.css) ============ */
 
 /* --- tablet: até 991px --- */
@@ -707,6 +891,37 @@
   .home__stack-card__media {
     width: 82px;
     height: 58px;
+  }
+
+  /* Sessão 2 mobile */
+  .home__intro {
+    border-top-left-radius: 26px;
+    border-top-right-radius: 26px;
+    padding: 52px 24px 68px;
+  }
+
+  .home__intro-desktop {
+    display: none;
+  }
+
+  .home__intro-mobile {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .home__intro-mobile .home__intro-heading {
+    font-size: clamp(28px, 8.2vw, 44px);
+    line-height: 1.08;
+    margin: 0;
+    white-space: normal;
+  }
+
+  .home__intro-mobile .home__intro-photo {
+    width: 100%;
+    height: auto;
+    max-height: 220px;
+    border-radius: 16px;
   }
 }
 

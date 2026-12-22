@@ -207,3 +207,141 @@
   font-style: normal;
   font-display: swap;
 }
+
+
+/* Albra Superfamily (Cliente Riviera Beauty) */
+@font-face {
+  font-family: "Albra";
+  src: url("/fonts/Albra/AlbraTRIAL-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Albra";
+  src: url("/fonts/Albra/AlbraTRIAL-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Albra Display";
+  src: url("/fonts/Albra/AlbraDisplayTRIAL-Light.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Albra Display";
+  src: url("/fonts/Albra/AlbraDisplayTRIAL-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Albra Display";
+  src: url("/fonts/Albra/AlbraDisplayTRIAL-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Albra Book";
+  src: url("/fonts/Albra/AlbraBookTRIAL-Light.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Albra Book";
+  src: url("/fonts/Albra/AlbraBookTRIAL-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Albra Book";
+  src: url("/fonts/Albra/AlbraBookTRIAL-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Albra Text";
+  src: url("/fonts/Albra/AlbraTextTRIAL-Light.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Albra Text";
+  src: url("/fonts/Albra/AlbraTextTRIAL-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Albra Text";
+  src: url("/fonts/Albra/AlbraTextTRIAL-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Albra Sans";
+  src: url("/fonts/Albra/AlbraSansTRIAL-Light.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Albra Sans";
+  src: url("/fonts/Albra/AlbraSansTRIAL-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Albra Sans";
+  src: url("/fonts/Albra/AlbraSansTRIAL-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Albra Grotesk";
+  src: url("/fonts/Albra/AlbraGroteskTRIAL-Light.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Albra Grotesk";
+  src: url("/fonts/Albra/AlbraGroteskTRIAL-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Albra Grotesk";
+  src: url("/fonts/Albra/AlbraGroteskTRIAL-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
