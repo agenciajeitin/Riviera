@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Moon, Sun, Type } from "lucide-react";
 
-type FontCategory = "albra" | "serif" | "sans";
+type FontCategory = "serif" | "sans";
 
 interface FontWeightOption {
   label: string;
@@ -27,8 +27,8 @@ const INSTALLED_FONTS: FontSpec[] = [
     id: "albra-display",
     name: "Albra Display",
     familyCss: '"Albra Display", Georgia, serif',
-    category: "albra",
-    badge: "Fonte da Cliente",
+    category: "serif",
+    badge: "Opção para Títulos",
     note: "Alto contraste editorial — ideal para títulos grandes do Hero e Sessão 2",
     weights: [
       { label: "Light 300", weight: 300 },
@@ -40,9 +40,9 @@ const INSTALLED_FONTS: FontSpec[] = [
     id: "albra",
     name: "Albra",
     familyCss: '"Albra", Georgia, serif',
-    category: "albra",
-    badge: "Fonte da Cliente",
-    note: "Serif principal equilibrada — versátil para títulos e subtítulos",
+    category: "serif",
+    badge: "Atual nos Títulos",
+    note: "Serif principal equilibrada — em uso atual nos títulos do Hero e Sessão 2",
     weights: [
       { label: "Regular 400", weight: 400 },
       { label: "Bold 700", weight: 700 },
@@ -52,9 +52,9 @@ const INSTALLED_FONTS: FontSpec[] = [
     id: "albra-book",
     name: "Albra Book",
     familyCss: '"Albra Book", Georgia, serif',
-    category: "albra",
-    badge: "Fonte da Cliente",
-    note: "Serif editorial suave — ótima para chamadas e textos médios",
+    category: "serif",
+    badge: "Opção para Títulos",
+    note: "Serif editorial suave — ótima para chamadas e títulos intermediários",
     weights: [
       { label: "Light 300", weight: 300 },
       { label: "Regular 400", weight: 400 },
@@ -65,9 +65,9 @@ const INSTALLED_FONTS: FontSpec[] = [
     id: "albra-text",
     name: "Albra Text",
     familyCss: '"Albra Text", Georgia, serif',
-    category: "albra",
-    badge: "Fonte da Cliente",
-    note: "Serif otimizada para leitura longa e parágrafos",
+    category: "serif",
+    badge: "Serif Editorial",
+    note: "Serif otimizada para leitura longa, citações e parágrafos",
     weights: [
       { label: "Light 300", weight: 300 },
       { label: "Regular 400", weight: 400 },
@@ -78,9 +78,9 @@ const INSTALLED_FONTS: FontSpec[] = [
     id: "albra-sans",
     name: "Albra Sans",
     familyCss: '"Albra Sans", Arial, sans-serif',
-    category: "albra",
-    badge: "Fonte da Cliente",
-    note: "Sans humanista da mesma família — ótima para menus, botões e subtítulos",
+    category: "sans",
+    badge: "Sans Humanista",
+    note: "Sans humanista da família Albra — ótima alternativa para subtítulos e UI",
     weights: [
       { label: "Light 300", weight: 300 },
       { label: "Regular 400", weight: 400 },
@@ -91,65 +91,14 @@ const INSTALLED_FONTS: FontSpec[] = [
     id: "albra-grotesk",
     name: "Albra Grotesk",
     familyCss: '"Albra Grotesk", Arial, sans-serif',
-    category: "albra",
-    badge: "Fonte da Cliente",
-    note: "Sans geométrica limpa — excelente para UI, cards e corpo de texto",
-    weights: [
-      { label: "Light 300", weight: 300 },
-      { label: "Regular 400", weight: 400 },
-      { label: "Bold 700", weight: 700 },
-    ],
-  },
-  {
-    id: "dm-serif-display",
-    name: "DM Serif Display",
-    familyCss: 'var(--font-dm-serif-display), "DM Serif Display", Georgia, serif',
-    category: "serif",
-    badge: "Em uso no Hero",
-    note: "Google Font serif de display — atual no Hero e na Sessão 2",
-    weights: [
-      { label: "Regular 400", weight: 400, style: "normal" },
-      { label: "Italic 400", weight: 400, style: "italic" },
-    ],
-  },
-  {
-    id: "audrey",
-    name: "Audrey",
-    familyCss: '"Audrey", Georgia, serif',
-    category: "serif",
-    badge: "Site Referência",
-    note: "Serif elegante de traço fino do site referência",
-    weights: [
-      { label: "Regular 400", weight: 400 },
-      { label: "Medium 500", weight: 500 },
-      { label: "Bold 700", weight: 700 },
-      { label: "Italic 500", weight: 500, style: "italic" },
-    ],
-  },
-  {
-    id: "quichesans",
-    name: "QuicheSans",
-    familyCss: '"Quichesans", Arial, sans-serif',
-    category: "serif",
-    badge: "Site Referência",
-    note: "Display de alto contraste usada nos títulos do site referência",
-    weights: [
-      { label: "Thin 100", weight: 100 },
-      { label: "Light 300", weight: 300 },
-      { label: "Regular 400", weight: 400 },
-      { label: "Medium 500", weight: 500 },
-      { label: "Bold 700", weight: 700 },
-      { label: "Black 900", weight: 900 },
-    ],
-  },
-  {
-    id: "century-gothic",
-    name: "Century Gothic / Gothic",
-    familyCss: '"Century Gothic", "Gothic", Arial, sans-serif',
     category: "sans",
-    badge: "Em uso no Corpo",
-    note: "Sans geométrica atual nos menus, botões e subtítulos",
-    weights: [{ label: "Regular 400", weight: 400 }],
+    badge: "Em uso nos Textos",
+    note: "Sans geométrica limpa — fonte padrão definida para textos, menus, botões e cards",
+    weights: [
+      { label: "Light 300", weight: 300 },
+      { label: "Regular 400", weight: 400 },
+      { label: "Bold 700", weight: 700 },
+    ],
   },
 ];
 
@@ -191,7 +140,7 @@ export function FontsShowcaseClient() {
         backgroundColor: bgPage,
         color: fgPage,
         transition: "background-color 0.3s ease, color 0.3s ease",
-        fontFamily: '"Century Gothic", "Gothic", Arial, sans-serif',
+        fontFamily: '"Albra Grotesk", Arial, sans-serif',
       }}
     >
       {/* Barra superior fixa com controles */}
@@ -253,10 +202,9 @@ export function FontsShowcaseClient() {
           <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
             {(
               [
-                ["all", "Todas"],
-                ["albra", "Albra (Cliente)"],
+                ["all", "Todas Albra"],
                 ["serif", "Serif / Display"],
-                ["sans", "Sans / Corpo"],
+                ["sans", "Sans / Grotesk"],
               ] as const
             ).map(([key, label]) => {
               const active = filter === key;
@@ -454,13 +402,13 @@ export function FontsShowcaseClient() {
                         padding: "3px 10px",
                         borderRadius: 999,
                         backgroundColor:
-                          font.category === "albra"
+                          font.id === "albra-grotesk" || font.id === "albra"
                             ? "#405e38"
                             : darkPreview
                             ? "rgba(255,247,240,0.14)"
                             : "#ebe3ce",
                         color:
-                          font.category === "albra"
+                          font.id === "albra-grotesk" || font.id === "albra"
                             ? "#fff7f0"
                             : fgPage,
                         letterSpacing: "0.03em",
