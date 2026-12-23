@@ -608,19 +608,43 @@
   outline-offset: 2px;
 }
 
-/* ============ SESSÃO 2: FOLHA BRANCA ARREDONDADA ============ */
+/* ============ SESSÃO 2: FOLHA BRANCA + EXPANSÃO SMOOTH PARA ABOUT US ============ */
 .home__intro {
   --home-px: clamp(24px, 3.5vw, 64px);
+  --intro-radius: clamp(28px, 3.2vw, 52px);
   position: relative;
   z-index: 5;
   width: 100%;
+  height: 185vh;
+  height: 185svh;
   background-color: #ffffff;
   color: #382718;
-  border-top-left-radius: clamp(28px, 3.2vw, 52px);
-  border-top-right-radius: clamp(28px, 3.2vw, 52px);
+  border-top-left-radius: var(--intro-radius);
+  border-top-right-radius: var(--intro-radius);
   box-shadow: 0 -24px 60px rgba(15, 9, 4, 0.28);
-  padding: clamp(80px, 9.5vw, 150px) var(--home-px) clamp(96px, 11vw, 175px);
+  overflow: clip;
+}
+
+.home__intro-stage {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(56px, 6vw, 96px) var(--home-px);
+  background-color: #ffffff;
   overflow: hidden;
+  isolation: isolate;
+}
+
+.home__intro-copy {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  will-change: transform, opacity;
 }
 
 .home__intro-inner {
@@ -652,13 +676,258 @@
   margin: 0.2vw 0;
 }
 
-.home__intro-photo {
-  height: clamp(52px, 7.5vw, 160px);
-  width: auto;
+.home__intro-photo-slot {
+  position: relative;
+  width: clamp(148px, 21.5vw, 440px);
+  height: clamp(54px, 7.6vw, 156px);
+  border-radius: clamp(12px, 1.35vw, 24px);
+  overflow: hidden;
+  flex-shrink: 0;
+  background-color: #3e3729;
+}
+
+.home__intro-photo-fallback {
+  width: 100%;
+  height: 100%;
   display: block;
   object-fit: cover;
-  border-radius: clamp(12px, 1.35vw, 24px);
-  flex-shrink: 0;
+  object-position: 62% 22%;
+}
+
+.home__intro-stage.is-expand-ready .home__intro-photo-slot {
+  background-color: transparent;
+}
+
+.home__intro-stage.is-expand-ready .home__intro-photo-fallback {
+  opacity: 0;
+}
+
+/* Camada full-screen recortada exatamente no slot e expandida no scroll */
+.home__intro-expand-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  will-change: clip-path;
+}
+
+.home__intro-stage.is-expand-ready .home__intro-expand-layer {
+  opacity: 1;
+}
+
+.home__intro-expand-img {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: 62% 20%;
+  will-change: transform;
+  user-select: none;
+}
+
+/* Camada atrás da mulher (arcos + "Welcome to Riviera Beauty") */
+.home__about-behind {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.home__about-arcs {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  will-change: transform, opacity;
+}
+
+.home__about-display {
+  position: absolute;
+  top: clamp(92px, 16vh, 172px);
+  left: clamp(28px, 4.5vw, 76px);
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  color: #fff7f0;
+  font-family: "Albra Display", "Albra", Georgia, serif;
+  font-weight: 300;
+  font-size: clamp(56px, 10.6vw, 178px);
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+  text-shadow: 0 12px 42px rgba(24, 18, 10, 0.22);
+  will-change: transform;
+}
+
+.home__about-display-line {
+  display: block;
+  white-space: nowrap;
+}
+
+.home__about-display-part {
+  will-change: transform, opacity, filter;
+}
+
+/* Recorte PNG da fundadora — fica à frente do texto com alinhamento subpixel */
+.home__intro-cutout-img {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: 62% 20%;
+  will-change: transform;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Fusão suave permanente na base do retrato com o estúdio da seção do card */
+.home__about-bottom-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 28vh;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(47, 41, 28, 0) 0%,
+    rgba(47, 41, 28, 0.26) 36%,
+    rgba(47, 41, 28, 0.72) 72%,
+    #2f291c 100%
+  );
+}
+
+/* ============ SESSÃO 3: ABOUT US — CARD EDITORIAL FLUTUANTE (REF. CLINGR) ============ */
+.home__about-details {
+  position: relative;
+  z-index: 6;
+  width: 100%;
+  margin-top: -2px;
+  padding: clamp(14px, 2.2vw, 32px) clamp(16px, 2.2vw, 34px) clamp(32px, 3.8vw, 56px);
+  background-color: #2f291c;
+  color: #382718;
+}
+
+.home__about-card {
+  width: 100%;
+  border-radius: clamp(22px, 2.4vw, 36px);
+  background-color: #ffffff;
+  color: #382718;
+  padding: clamp(36px, 4.8vw, 76px) clamp(28px, 4.4vw, 72px);
+  box-shadow: 0 28px 70px rgba(15, 11, 6, 0.24);
+  display: grid;
+  grid-template-columns: minmax(220px, 0.92fr) minmax(0, 1.08fr) 1px minmax(0, 1.05fr);
+  column-gap: clamp(24px, 3.4vw, 54px);
+  row-gap: 28px;
+  align-items: start;
+}
+
+.home__about-card__lead {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: clamp(28px, 3.6vw, 52px);
+  height: 100%;
+}
+
+.home__about-card__heading-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.home__about-card__eyebrow {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: rgba(56, 39, 24, 0.48);
+  font-family: "Albra Grotesk", Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.home__about-card__title {
+  margin: 0;
+  color: #382718;
+  font-family: "Albra Display", "Albra", Georgia, serif;
+  font-weight: 300;
+  font-size: clamp(32px, 3.2vw, 52px);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+}
+
+.home__about-card__metrics {
+  margin: 0;
+  padding-top: clamp(18px, 2vw, 28px);
+  border-top: 1px solid rgba(56, 39, 24, 0.1);
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 1.4vw, 20px);
+  align-items: start;
+}
+
+.home__about-card__metric {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.home__about-card__metric-value {
+  margin: 0;
+  color: #382718;
+  font-family: "Albra", Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(20px, 1.8vw, 28px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.home__about-card__metric-label {
+  margin: 0;
+  color: rgba(56, 39, 24, 0.56);
+  font-family: "Albra Grotesk", Arial, sans-serif;
+  font-size: clamp(10.5px, 0.76vw, 12px);
+  line-height: 1.35;
+}
+
+.home__about-card__col {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 1.6vw, 24px);
+}
+
+.home__about-card__divider {
+  width: 1px;
+  align-self: stretch;
+  background-color: rgba(56, 39, 24, 0.12);
+}
+
+.home__about-card__text {
+  margin: 0;
+  color: rgba(56, 39, 24, 0.78);
+  font-family: "Albra Grotesk", Arial, sans-serif;
+  font-weight: 300;
+  font-size: clamp(14.5px, 1.04vw, 16.5px);
+  line-height: 1.68;
+  letter-spacing: 0.005em;
+}
+
+.home__about-card__text--closing {
+  color: #382718;
+  font-weight: 400;
 }
 
 .home__intro-heading--inline {
@@ -797,6 +1066,34 @@
   .home__stack {
     width: clamp(244px, 31vw, 290px);
   }
+
+  .home__about-display {
+    top: clamp(78px, 13vh, 130px);
+    left: clamp(24px, 4vw, 48px);
+    font-size: clamp(48px, 9.8vw, 96px);
+  }
+
+  .home__about-card {
+    grid-template-columns: 1fr 1px 1fr;
+    column-gap: 28px;
+    row-gap: 32px;
+  }
+
+  .home__about-card__lead {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding-bottom: 24px;
+    border-bottom: 1px solid rgba(56, 39, 24, 0.1);
+  }
+
+  .home__about-card__metrics {
+    width: auto;
+    border-top: none;
+    padding-top: 0;
+    gap: 24px;
+  }
 }
 
 /* --- mobile: até 767px --- */
@@ -894,9 +1191,13 @@
 
   /* Sessão 2 mobile */
   .home__intro {
-    border-top-left-radius: 26px;
-    border-top-right-radius: 26px;
-    padding: 52px 24px 68px;
+    --intro-radius: 26px;
+    height: 175vh;
+    height: 175svh;
+  }
+
+  .home__intro-stage {
+    padding: 40px 24px;
   }
 
   .home__intro-desktop {
@@ -916,11 +1217,59 @@
     white-space: normal;
   }
 
-  .home__intro-mobile .home__intro-photo {
+  .home__intro-mobile .home__intro-photo-slot {
     width: 100%;
-    height: auto;
-    max-height: 220px;
+    height: 200px;
     border-radius: 16px;
+  }
+
+  .home__about-display {
+    top: clamp(68px, 10vh, 104px);
+    left: 20px;
+    right: 20px;
+    font-size: clamp(36px, 10.8vw, 52px);
+    line-height: 0.96;
+  }
+
+  .home__about-details {
+    padding: 12px 14px 28px;
+  }
+
+  .home__about-card {
+    grid-template-columns: 1fr;
+    padding: 28px 22px 32px;
+    border-radius: 22px;
+    gap: 22px;
+  }
+
+  .home__about-card__lead {
+    grid-column: auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 22px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid rgba(56, 39, 24, 0.1);
+  }
+
+  .home__about-card__title {
+    font-size: clamp(30px, 8.8vw, 40px);
+  }
+
+  .home__about-card__metrics {
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    padding-top: 0;
+    border-top: none;
+  }
+
+  .home__about-card__divider {
+    display: none;
+  }
+
+  .home__about-card__text {
+    font-size: 14.5px;
+    line-height: 1.65;
   }
 }
 
@@ -937,6 +1286,16 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .home__intro {
+    height: auto;
+  }
+
+  .home__intro-stage {
+    position: relative;
+    height: auto;
+    min-height: 100svh;
+  }
+
   .home__cta::before,
   .home__scroll-pill,
   .home__stack-card,
