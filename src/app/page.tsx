@@ -1,4 +1,4 @@
-import { HomeHeroClient } from "@/components/HomeHeroClient";
+import { HomeHeroClient } from "@/components/landing/HomeHeroClient";
 
 export const metadata = {
   title: "Riviera Beauty & Wellness",

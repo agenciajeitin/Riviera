@@ -1,0 +1,163 @@
+[
+  {
+    "id": "crownaffair",
+    "url": "https://www.crownaffair.com",
+    "status": "ok",
+    "files": [
+      "crownaffair-1.jpg",
+      "crownaffair-2.jpg",
+      "crownaffair-3.jpg"
+    ],
+    "title": "Elevated Haircare for Everyday Rituals - Crown Affair"
+  },
+  {
+    "id": "gisou",
+    "url": "https://gisou.com",
+    "status": "ok",
+    "files": [
+      "gisou-1.jpg",
+      "gisou-2.jpg",
+      "gisou-3.jpg"
+    ],
+    "title": "Gisou | Honey infused haircare from the Mirsalehi Bee Garden"
+  },
+  {
+    "id": "rozhair",
+    "url": "https://rozhair.com",
+    "status": "ok",
+    "files": [
+      "rozhair-1.jpg",
+      "rozhair-2.jpg",
+      "rozhair-3.jpg"
+    ],
+    "title": "RŌZ - Professional Clean Hair Care & Styling Products"
+  },
+  {
+    "id": "thewell",
+    "url": "https://www.the-well.com",
+    "status": "ok",
+    "files": [
+      "thewell-1.jpg",
+      "thewell-2.jpg",
+      "thewell-3.jpg"
+    ],
+    "title": "Wellness Clubs, Residences & Offices | THE WELL"
+  },
+  {
+    "id": "sagesound",
+    "url": "https://www.sage-sound.com",
+    "status": "ok",
+    "files": [
+      "sagesound-1.jpg",
+      "sagesound-2.jpg",
+      "sagesound-3.jpg"
+    ],
+    "title": "Sage + Sound | Wellness Your Way"
+  },
+  {
+    "id": "edwardsandco",
+    "url": "https://www.edwardsandco.com.au",
+    "status": "error: page.goto: net::ERR_NAME_NOT_RESOLVED at https://www.edwardsandco.com.au/\nCall log:\n\u001b[2m  - navigating to \"https://www.e",
+    "files": [],
+    "title": ""
+  },
+  {
+    "id": "everlash",
+    "url": "https://www.everlash.id",
+    "status": "ok",
+    "files": [
+      "everlash-1.jpg",
+      "everlash-2.jpg",
+      "everlash-3.jpg"
+    ],
+    "title": "Everlash"
+  },
+  {
+    "id": "antara",
+    "url": "https://antaraspawellness.com",
+    "status": "ok",
+    "files": [
+      "antara-1.jpg",
+      "antara-2.jpg",
+      "antara-3.jpg"
+    ],
+    "title": "Antara Spa & Wellness | Malaysia Wellness and Spa Retreat"
+  },
+  {
+    "id": "remedyplace",
+    "url": "https://www.remedyplace.com",
+    "status": "ok",
+    "files": [
+      "remedyplace-1.jpg",
+      "remedyplace-2.jpg",
+      "remedyplace-3.jpg"
+    ],
+    "title": "Remedy Place | The World's First Social Wellness Club®"
+  },
+  {
+    "id": "cecred",
+    "url": "https://cecred.com",
+    "status": "ok",
+    "files": [
+      "cecred-1.jpg",
+      "cecred-2.jpg",
+      "cecred-3.jpg"
+    ],
+    "title": "Cécred | Hair Care For All Hair Types by Beyoncé Knowles-Carter"
+  },
+  {
+    "id": "rhode",
+    "url": "https://www.rhodeskin.com",
+    "status": "ok",
+    "files": [
+      "rhode-1.jpg",
+      "rhode-2.jpg",
+      "rhode-3.jpg"
+    ],
+    "title": "rhode skin by hailey rhode bieber"
+  },
+  {
+    "id": "roandco",
+    "url": "https://roandcostudio.com",
+    "status": "ok",
+    "files": [
+      "roandco-1.jpg",
+      "roandco-2.jpg",
+      "roandco-3.jpg"
+    ],
+    "title": "RoAndCo | Ro Agency and Branding"
+  },
+  {
+    "id": "placeholder",
+    "url": "https://placeholder.nyc",
+    "status": "ok",
+    "files": [
+      "placeholder-1.jpg",
+      "placeholder-2.jpg",
+      "placeholder-3.jpg"
+    ],
+    "title": "Sho Shibuya"
+  },
+  {
+    "id": "metier",
+    "url": "https://metiercreative.com",
+    "status": "ok",
+    "files": [
+      "metier-1.jpg",
+      "metier-2.jpg",
+      "metier-3.jpg"
+    ],
+    "title": "Home · Métier"
+  },
+  {
+    "id": "makemepulse",
+    "url": "https://makemepulse.com",
+    "status": "ok",
+    "files": [
+      "makemepulse-1.jpg",
+      "makemepulse-2.jpg",
+      "makemepulse-3.jpg"
+    ],
+    "title": "makemepulse — Global Creative Studio"
+  }
+]

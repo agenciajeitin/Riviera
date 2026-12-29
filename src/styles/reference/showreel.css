@@ -1,0 +1,776 @@
+/* ============================================================
+   RIVIERA BEAUTY — CINEMA SHOWREEL (TV / BATHROOM VIEWING MODE)
+   Paleta: #120e0b / #1f1610 / #382718 / #494230 / #e2cda8 / #fff7f0
+   Tipografia: Albra Sans (display grande) + Montserrat (UI)
+   ============================================================ */
+
+.reel__root {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background-color: #110d0a;
+  color: #fff7f0;
+  font-family: var(--font-montserrat), "Montserrat", Arial, sans-serif;
+  user-select: none;
+  isolation: isolate;
+}
+
+/* ============ STAGE PRINCIPAL (IMAGENS + MOVIMENTO DE CÂMERA) ============ */
+.reel__stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse 85% 80% at 50% 45%, #231b14 0%, #110d0a 100%);
+}
+
+.reel__layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.15s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.reel__layer.is-active {
+  opacity: 1;
+  z-index: 2;
+}
+
+.reel__layer.is-leaving {
+  opacity: 0;
+  z-index: 1;
+}
+
+/* Moldura cinematográfica onde a imagem realiza pan + zoom contínuo */
+.reel__camera-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.reel__media {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transform-origin: center center;
+  will-change: transform, filter;
+  /* O movimento de câmera é aplicado via keyframe/variáveis CSS por take */
+  animation-name: reelCameraDrift;
+  animation-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1);
+  animation-fill-mode: forwards;
+}
+
+.reel__media--contain-dark {
+  object-fit: contain;
+  background: #14100c;
+}
+
+.reel__root.is-paused .reel__media,
+.reel__root.is-paused .reel__spotlight,
+.reel__root.is-paused .reel__progress-fill,
+.reel__root.is-paused .reel__card-sim-img {
+  animation-play-state: paused !important;
+}
+
+@keyframes reelCameraDrift {
+  0% {
+    transform: translate3d(var(--from-x, 0%), var(--from-y, 0%), 0)
+      scale(var(--from-scale, 1.04));
+  }
+  100% {
+    transform: translate3d(var(--to-x, 0%), var(--to-y, 0%), 0)
+      scale(var(--to-scale, 1.38));
+  }
+}
+
+/* Vinheta suave + scrim inferior para leitura impecável a 2–3 metros de distância */
+.reel__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(14, 10, 7, 0.72) 0%,
+      rgba(14, 10, 7, 0.14) 18%,
+      rgba(14, 10, 7, 0.04) 44%,
+      rgba(14, 10, 7, 0.56) 72%,
+      rgba(12, 8, 6, 0.94) 100%
+    ),
+    radial-gradient(
+      ellipse 95% 85% at 50% 45%,
+      rgba(14, 10, 7, 0) 58%,
+      rgba(10, 7, 5, 0.52) 100%
+    );
+}
+
+/* ============ MARCADOR DE FOCO (DESTAQUE VISUAL NO DETALHE) ============ */
+.reel__spotlight {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  border: 1.5px solid rgba(226, 205, 168, 0.78);
+  border-radius: 18px;
+  box-shadow:
+    0 0 0 9999px rgba(14, 10, 7, 0.34),
+    0 0 36px rgba(226, 205, 168, 0.28),
+    inset 0 0 24px rgba(255, 244, 222, 0.08);
+  opacity: 0;
+  animation-name: reelSpotlightPulse;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: forwards;
+}
+
+.reel__spotlight-tag {
+  position: absolute;
+  top: -16px;
+  left: 18px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(20, 14, 9, 0.88);
+  border: 1px solid rgba(226, 205, 168, 0.65);
+  color: #fff4de;
+  font-size: clamp(11px, 0.85vw, 14px);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  backdrop-filter: blur(12px);
+}
+
+@keyframes reelSpotlightPulse {
+  0% {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  85% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0.85;
+    transform: scale(0.99);
+  }
+}
+
+/* ============ TOPO CINEMATOGRÁFICO ============ */
+.reel__top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: clamp(20px, 2.4vw, 34px) clamp(26px, 3.6vw, 56px);
+  pointer-events: none;
+}
+
+.reel__top-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.reel__brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(18, 13, 9, 0.68);
+  border: 1px solid rgba(255, 247, 240, 0.16);
+  backdrop-filter: blur(16px);
+  color: #fff7f0;
+  font-size: clamp(11px, 0.82vw, 13.5px);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.reel__brand-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e2cda8;
+  box-shadow: 0 0 12px rgba(226, 205, 168, 0.9);
+}
+
+.reel__chapter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(226, 205, 168, 0.14);
+  border: 1px solid rgba(226, 205, 168, 0.34);
+  backdrop-filter: blur(16px);
+  color: #fff4de;
+  font-size: clamp(11.5px, 0.88vw, 14px);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.reel__counter {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(18, 13, 9, 0.62);
+  border: 1px solid rgba(255, 247, 240, 0.14);
+  backdrop-filter: blur(14px);
+  color: rgba(255, 247, 240, 0.82);
+  font-size: clamp(12px, 0.9vw, 15px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+
+/* ============ CONTROLES FLUTUANTES (AUTO-HIDE EM MODO TV/BANHO) ============ */
+.reel__controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.reel__root.is-idle .reel__controls {
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+}
+
+.reel__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 247, 240, 0.22);
+  background: rgba(18, 13, 9, 0.72);
+  backdrop-filter: blur(16px);
+  color: #fff7f0;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.2s ease;
+}
+
+.reel__btn:hover {
+  background: #fff7f0;
+  border-color: #fff7f0;
+  color: #241910;
+}
+
+.reel__btn--icon {
+  width: 40px;
+  padding: 0;
+}
+
+.reel__btn--accent {
+  background: rgba(226, 205, 168, 0.2);
+  border-color: rgba(226, 205, 168, 0.55);
+  color: #fff4de;
+}
+
+.reel__btn--accent:hover {
+  background: #e2cda8;
+  border-color: #e2cda8;
+  color: #1f1610;
+}
+
+/* ============ LOWER-THIRD GIGANTE (LEGÍVEL A DISTÂNCIA NO BANHO) ============ */
+.reel__lower {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 15;
+  padding: 0 clamp(26px, 3.6vw, 56px) clamp(32px, 3.4vw, 50px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: clamp(24px, 4vw, 64px);
+  pointer-events: none;
+}
+
+.reel__caption-block {
+  max-width: min(1060px, 76vw);
+  animation: reelTextIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes reelTextIn {
+  0% {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.reel__meta-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.reel__focus-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 15px;
+  border-radius: 999px;
+  background: rgba(226, 205, 168, 0.22);
+  border: 1px solid rgba(226, 205, 168, 0.52);
+  color: #fff4de;
+  font-size: clamp(11.5px, 0.92vw, 15px);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  backdrop-filter: blur(12px);
+}
+
+.reel__site-meta {
+  color: rgba(255, 247, 240, 0.72);
+  font-size: clamp(12.5px, 0.98vw, 16px);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.reel__site-name {
+  margin: 0 0 8px;
+  font-family: "Albra Sans", Arial, sans-serif;
+  font-weight: 300;
+  font-size: clamp(32px, 3.8vw, 62px);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  background: linear-gradient(132deg, #fffaf0 0%, #e2cda8 52%, #fff4de 82%, #c9b28a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-bottom: 0.08em;
+  margin-bottom: 0.04em;
+}
+
+.reel__headline {
+  margin: 0 0 12px;
+  color: #fff7f0;
+  font-family: "Albra Sans", Arial, sans-serif;
+  font-weight: 400;
+  font-size: clamp(22px, 2.25vw, 36px);
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.65);
+}
+
+.reel__riviera-note {
+  margin: 0;
+  color: rgba(255, 247, 240, 0.9);
+  font-size: clamp(15px, 1.28vw, 21px);
+  line-height: 1.48;
+  font-weight: 400;
+  max-width: 68ch;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.75);
+}
+
+.reel__riviera-note strong {
+  color: #f3dfb9;
+  font-weight: 600;
+}
+
+/* Painel lateral discreto à direita com mini-chips dos capítulos (clicáveis quando hover/ativo) */
+.reel__chapter-dock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: auto;
+  transition: opacity 0.45s ease;
+}
+
+.reel__root.is-idle .reel__chapter-dock {
+  opacity: 0.25;
+}
+
+.reel__chapter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 247, 240, 0.14);
+  background: rgba(16, 11, 8, 0.56);
+  backdrop-filter: blur(12px);
+  color: rgba(255, 247, 240, 0.68);
+  font-family: inherit;
+  font-size: clamp(11px, 0.8vw, 13px);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.reel__chapter-btn:hover {
+  color: #fff7f0;
+  border-color: rgba(226, 205, 168, 0.5);
+}
+
+.reel__chapter-btn.is-current {
+  background: rgba(226, 205, 168, 0.22);
+  border-color: rgba(226, 205, 168, 0.72);
+  color: #fff4de;
+  font-weight: 700;
+}
+
+/* ============ BARRA DE PROGRESSO SEGMENTADA NO RODAPÉ ============ */
+.reel__progress-bar {
+  position: absolute;
+  left: clamp(26px, 3.6vw, 56px);
+  right: clamp(26px, 3.6vw, 56px);
+  bottom: 14px;
+  z-index: 20;
+  display: flex;
+  gap: 5px;
+  height: 4px;
+  pointer-events: auto;
+}
+
+.reel__progress-seg {
+  flex: 1;
+  height: 100%;
+  border-radius: 999px;
+  background: rgba(255, 247, 240, 0.18);
+  overflow: hidden;
+  cursor: pointer;
+  border: none;
+  padding: 0;
+  transition: transform 0.2s ease;
+}
+
+.reel__progress-seg:hover {
+  transform: scaleY(1.8);
+}
+
+.reel__progress-fill {
+  display: block;
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #e2cda8 0%, #fff4de 100%);
+}
+
+.reel__progress-seg.is-done .reel__progress-fill {
+  width: 100%;
+}
+
+.reel__progress-seg.is-active .reel__progress-fill {
+  animation-name: reelProgressGrow;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes reelProgressGrow {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+/* ============ CENAS ESPECIAIS DO CAPÍTULO GOOGLE FLOW & PERSPECTIVA ============ */
+.reel__flow-card-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(84px, 9vh, 118px) clamp(32px, 5vw, 92px) clamp(190px, 23vh, 240px);
+  background: radial-gradient(ellipse 85% 75% at 50% 42%, #3a3425 0%, #1d1610 100%);
+}
+
+/* Mockup ao vivo: Foto gerada do Prompt 1 aplicada num card real da Riviera */
+.reel__riviera-mockup {
+  position: relative;
+  width: min(1180px, 90vw);
+  aspect-ratio: 16 / 9;
+  max-height: 60vh;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(226, 205, 168, 0.28);
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  background: #2b2319;
+}
+
+.reel__card-sim-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: reelCameraDrift 12s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+}
+
+.reel__mockup-overlay {
+  position: relative;
+  z-index: 2;
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(24px, 3vw, 48px);
+  background: linear-gradient(90deg, rgba(34, 27, 19, 0) 0%, rgba(28, 22, 16, 0.72) 28%, rgba(24, 18, 13, 0.9) 100%);
+}
+
+.reel__mockup-num {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #e2cda8;
+  margin-bottom: 10px;
+}
+
+.reel__mockup-title {
+  margin: 0 0 12px;
+  font-family: "Albra Sans", Arial, sans-serif;
+  font-weight: 300;
+  font-size: clamp(28px, 3.2vw, 48px);
+  line-height: 1.02;
+  color: #fff7f0;
+}
+
+.reel__mockup-desc {
+  margin: 0 0 18px;
+  font-size: clamp(13px, 1vw, 16px);
+  line-height: 1.58;
+  color: rgba(255, 247, 240, 0.84);
+}
+
+.reel__mockup-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.reel__mockup-pill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(226, 205, 168, 0.42);
+  background: rgba(255, 247, 240, 0.08);
+  color: #fff4de;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+/* Sobreposição de guias de perspectiva SVG sobre imagens do Flow */
+.reel__perspective-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* ============ GAVETA DE PROMPTS DO FLOW (BOTÃO "VER PROMPTS") ============ */
+.reel__prompts-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(12, 9, 7, 0.88);
+  backdrop-filter: blur(22px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(20px, 3vw, 44px);
+}
+
+.reel__prompts-panel {
+  width: min(1140px, 95vw);
+  max-height: 88vh;
+  overflow-y: auto;
+  border-radius: 26px;
+  background: #1b140f;
+  border: 1px solid rgba(226, 205, 168, 0.28);
+  padding: clamp(24px, 3vw, 42px);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.6);
+}
+
+.reel__prompts-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 26px;
+}
+
+.reel__prompts-title {
+  margin: 0 0 6px;
+  font-family: "Albra Sans", Arial, sans-serif;
+  font-size: clamp(26px, 2.8vw, 40px);
+  font-weight: 300;
+  color: #fff7f0;
+}
+
+.reel__prompts-sub {
+  margin: 0;
+  color: rgba(255, 247, 240, 0.72);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.reel__prompt-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.reel__prompt-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 18px;
+  background: rgba(255, 247, 240, 0.04);
+  border: 1px solid rgba(255, 247, 240, 0.12);
+}
+
+.reel__prompt-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #2b2219;
+  position: relative;
+}
+
+.reel__prompt-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.reel__prompt-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(16, 11, 8, 0.78);
+  border: 1px solid rgba(226, 205, 168, 0.5);
+  color: #fff4de;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.reel__prompt-name {
+  margin: 0;
+  font-family: "Albra Sans", Arial, sans-serif;
+  font-size: 20px;
+  color: #f3dfb9;
+  font-weight: 400;
+}
+
+.reel__prompt-code {
+  margin: 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.34);
+  border: 1px solid rgba(255, 247, 240, 0.08);
+  color: rgba(255, 247, 240, 0.86);
+  font-size: 12px;
+  line-height: 1.55;
+  flex: 1;
+  user-select: text;
+}
+
+.reel__prompt-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* ============ TELA DE BOAS-VINDAS OPCIONAL (RESUMO + 1 CLIQUE PARA FULLSCREEN) ============ */
+.reel__start-banner {
+  position: absolute;
+  top: 84px;
+  right: clamp(26px, 3.6vw, 56px);
+  z-index: 18;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: rgba(18, 13, 9, 0.82);
+  border: 1px solid rgba(226, 205, 168, 0.38);
+  backdrop-filter: blur(18px);
+  color: rgba(255, 247, 240, 0.9);
+  font-size: 13px;
+  transition: opacity 0.45s ease;
+}
+
+.reel__root.is-idle .reel__start-banner {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media screen and (max-width: 960px) {
+  .reel__lower {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .reel__chapter-dock {
+    display: none;
+  }
+  .reel__caption-block {
+    max-width: 100%;
+  }
+  .reel__prompt-grid {
+    grid-template-columns: 1fr;
+  }
+  .reel__riviera-mockup {
+    grid-template-columns: 1fr;
+    aspect-ratio: auto;
+    max-height: 62vh;
+  }
+  .reel__mockup-overlay {
+    grid-column: 1;
+    background: linear-gradient(180deg, rgba(24, 18, 13, 0.25) 0%, rgba(24, 18, 13, 0.92) 70%);
+  }
+}

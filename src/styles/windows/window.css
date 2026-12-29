@@ -1,0 +1,154 @@
+/* ============================================================
+   RIVIERA BEAUTY — INTERACTIVE WINDOWS (VIEWPORT-SIZED + BLURRED BACKDROP)
+   Paleta: #18130e / #2a2419 / #312b1e / #e2cda8 / #fff7f0
+   ============================================================ */
+
+.rv-window-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(10px, 1.25vw, 18px);
+  background: rgba(14, 10, 7, 0.44);
+  -webkit-backdrop-filter: blur(22px) saturate(125%);
+  backdrop-filter: blur(22px) saturate(125%);
+  opacity: 0;
+  transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rv-window-backdrop.is-open {
+  opacity: 1;
+}
+
+/* Wrapper externo para manter a janela 100% da viewport (menos a margem) + botão fechar flutuante */
+.rv-window-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  opacity: 0;
+  transform: translate3d(0, 16px, 0) scale(0.98);
+  transition:
+    opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rv-window-shell.is-open {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.rv-window {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  border-radius: clamp(16px, 1.4vw, 22px);
+  background: #ffffff;
+  border: none;
+  box-shadow: 0 32px 96px rgba(14, 9, 5, 0.34);
+  color: #382718;
+  overflow: hidden;
+}
+
+/* Botão fechar minimalista flutuando no canto superior direito da janela (sem barra de cabeçalho) */
+.rv-window__close {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(226, 205, 168, 0.42);
+  background: rgba(34, 27, 19, 0.92);
+  color: #fff7f0;
+  box-shadow: 0 10px 28px rgba(8, 5, 3, 0.46);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  cursor: pointer;
+  transition:
+    background-color 0.24s ease,
+    border-color 0.24s ease,
+    color 0.24s ease,
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rv-window__close:hover {
+  background: #fff7f0;
+  border-color: #fff7f0;
+  color: #241910;
+  transform: scale(1.06);
+}
+
+.rv-window__close:focus-visible {
+  outline: 2px solid #e2cda8;
+  outline-offset: 2px;
+}
+
+/* Área interna rolável (preenche 100% da altura para evitar rolagem desnecessária) */
+.rv-window__body {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: clamp(14px, 1.4vw, 22px) clamp(16px, 1.7vw, 26px);
+}
+
+.rv-window__body::-webkit-scrollbar {
+  width: 8px;
+}
+
+.rv-window__body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.rv-window__body::-webkit-scrollbar-thumb {
+  background: rgba(56, 39, 24, 0.18);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.rv-window__body::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 39, 24, 0.36);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+@media screen and (max-width: 767px) {
+  .rv-window-backdrop {
+    padding: 8px;
+  }
+
+  .rv-window {
+    border-radius: 16px;
+  }
+
+  .rv-window__close {
+    top: -10px;
+    right: -8px;
+    width: 36px;
+    height: 36px;
+  }
+
+  .rv-window__body {
+    padding: 12px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rv-window-backdrop,
+  .rv-window-shell {
+    transition: none;
+  }
+}

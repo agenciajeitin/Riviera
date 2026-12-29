@@ -1,5 +1,5 @@
 import React from "react";
-import { KalmHomeClient } from "@/components/KalmHomeClient";
+import { KalmHomeClient } from "@/components/reference/KalmHomeClient";
 
 export const metadata = {
   title: "Site de referência — Kalm Moments",

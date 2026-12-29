@@ -1,0 +1,1065 @@
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import SplitType from "split-type";
+import { ArrowDown, ArrowRight, Type } from "lucide-react";
+import { destroyLenis, initLenis, scrollToSection } from "@/lib/scroll/lenis";
+import { RivieraLogoSvg } from "./ui/RivieraLogoSvg";
+import { GlassScrollbar } from "./ui/GlassScrollbar";
+import { ServicesConsultationSection } from "./sections/ServicesConsultationSection";
+
+const NAV_LINKS = [
+  { label: "Home", href: "#home" },
+  { label: "About", href: "#about" },
+  { label: "Services", href: "#services" },
+  { label: "Contact", href: "#contact" },
+];
+
+// Foto de fundo do hero (provisória até entrar o vídeo)
+const HERO_BG = "/img/hero-site.jpg";
+
+// Foto editorial da fundadora na Sessão 2 (única camada contínua do slot inline até o retrato centralizado)
+const ABOUT_FOUNDER_IMG = "/img/about-founder.jpg";
+const ABOUT_FOUNDER_CUTOUT = "/img/about-founder-cutout.png";
+// Ponto focal do rosto/olhos no recorte PNG original (frações da imagem)
+const ABOUT_FOCAL_X = 0.62;
+const ABOUT_FOCAL_Y = 0.21;
+
+// Pilha de cards do canto inferior direito (índice 0 = frente / base)
+const STACK_CARDS = [
+  {
+    id: "nanoplastia",
+    eyebrow: "NANOPLASTIA",
+    summary: "Organic smoothing for 100% straight, frizz-free hair even air-dried.",
+    img: "/img/edited-4-1-1-a9598d.png",
+    alt: "Nanoplastia smoothing ritual",
+    href: "#about",
+  },
+  {
+    id: "humidity",
+    eyebrow: "HUMIDITY SHIELD",
+    summary: "Custom formulas built to hold sleekness through Sydney's coastal air.",
+    img: "/img/cosmetic-oil-transparent-bottle-with-stone-2-1-a9599a.png",
+    alt: "Botanical smoothing serum",
+    href: "#about",
+  },
+  {
+    id: "routine",
+    eyebrow: "EFFORTLESS ROUTINE",
+    summary: "Wash, dry naturally, and step out with glossy, salon-smooth hair.",
+    img: "/img/woman-getting-back-massage-from-masseur-1-1-1-a95998.png",
+    alt: "Riviera Beauty wellness experience",
+    href: "#about",
+  },
+];
+
+export function HomeHeroClient() {
+  const pageRef = useRef<HTMLDivElement | null>(null);
+  const navRef = useRef<HTMLElement | null>(null);
+  const navLinkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+  const [activeNav, setActiveNav] = useState("#home");
+  const [hoveredNav, setHoveredNav] = useState<string | null>(null);
+  const [indicatorStyle, setIndicatorStyle] = useState({ left: 0, width: 0, ready: false });
+  const [stackOpen, setStackOpen] = useState(false);
+  const [navCompact, setNavCompact] = useState(false);
+  const [navOnLight, setNavOnLight] = useState(false);
+
+  const highlightedNav = hoveredNav ?? activeNav;
+
+  // Atualiza posição e largura da pill escura deslizante no menu (com suporte a fontes carregadas e ResizeObserver)
+  useEffect(() => {
+    const updateIndicator = () => {
+      const linkEl = navLinkRefs.current[highlightedNav];
+      if (!linkEl) return;
+      setIndicatorStyle({
+        left: linkEl.offsetLeft,
+        width: linkEl.offsetWidth,
+        ready: true,
+      });
+    };
+
+    updateIndicator();
+
+    const ro =
+      typeof ResizeObserver !== "undefined" && navRef.current
+        ? new ResizeObserver(updateIndicator)
+        : null;
+    if (ro && navRef.current) ro.observe(navRef.current);
+
+    let cancelled = false;
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (!cancelled) updateIndicator();
+      });
+    }
+
+    window.addEventListener("resize", updateIndicator, { passive: true });
+    return () => {
+      cancelled = true;
+      ro?.disconnect();
+      window.removeEventListener("resize", updateIndicator);
+    };
+  }, [highlightedNav]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setStackOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  // Rolagem suave Lenis (mesmo motor do site de referência)
+  useEffect(() => {
+    initLenis();
+    return () => {
+      destroyLenis();
+    };
+  }, []);
+
+  // Navbar com 2 estados (transparente no Hero | pill glass compacta ao rolar),
+  // contraste preciso pela seção atrás do navbar e scroll-spy automático da seção ativa
+  useEffect(() => {
+    const syncNavState = () => {
+      const currentY = window.scrollY;
+      setNavCompact(currentY > 30);
+
+      // Detecta qual .section está exatamente atrás do centro do navbar (~38px)
+      const navMidY = 38;
+      const sections = Array.from(document.querySelectorAll<HTMLElement>(".section"));
+      let isLightSurface = false;
+      for (let i = sections.length - 1; i >= 0; i--) {
+        const rect = sections[i].getBoundingClientRect();
+        if (rect.top <= navMidY && rect.bottom >= navMidY) {
+          isLightSurface = sections[i].classList.contains("nav--dark");
+          break;
+        }
+      }
+      setNavOnLight(isLightSurface);
+
+      // Scroll-spy: atualiza o item ativo conforme a seção visível no terço superior
+      const spyLine = window.innerHeight * 0.35;
+      let currentSectionHref = "#home";
+      for (const link of NAV_LINKS) {
+        const id = link.href.slice(1);
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= spyLine && rect.bottom > 80) {
+          currentSectionHref = link.href;
+        }
+      }
+      setActiveNav(currentSectionHref);
+    };
+
+    syncNavState();
+    window.addEventListener("scroll", syncNavState, { passive: true });
+    window.addEventListener("riviera:nav-sync", syncNavState);
+    return () => {
+      window.removeEventListener("scroll", syncNavState);
+      window.removeEventListener("riviera:nav-sync", syncNavState);
+    };
+  }, []);
+
+  // Coreografia de entrada do Hero + revelação e expansão smooth da Sessão 2 (GSAP + ScrollTrigger)
+  useEffect(() => {
+    if (!pageRef.current) return;
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    const root = pageRef.current;
+    const introSection = root.querySelector<HTMLElement>(".home__intro");
+    const introStage = root.querySelector<HTMLElement>(".home__intro-stage");
+    const introCopy = root.querySelector<HTMLElement>(".home__intro-copy");
+    const expandLayer = root.querySelector<HTMLElement>(".home__intro-expand-layer");
+    const portraitWrap = root.querySelector<HTMLElement>(".home__about-portrait-wrap");
+    const portraitParallax = root.querySelector<HTMLElement>(".home__about-portrait-parallax");
+    const portraitImg = root.querySelector<HTMLImageElement>(".home__about-portrait-img");
+    const aboutArcs = root.querySelector<HTMLElement>(".home__about-arcs");
+    const hViewport = root.querySelector<HTMLElement>(".home__about-h-viewport");
+    const hPanels = Array.from(root.querySelectorAll<HTMLElement>(".home__about-h-panel"));
+    const aboutHeader = root.querySelector<HTMLElement>(".home__about-header");
+    const aboutDisplayParts = root.querySelectorAll<HTMLElement>(".home__about-display-part");
+    const storyBlurEls = Array.from(root.querySelectorAll<HTMLElement>(".home__story-blur-text"));
+    const storySplits: SplitType[] = [];
+
+    const getActiveSlot = (): HTMLElement | null => {
+      if (!introStage) return null;
+      const slots = Array.from(
+        introStage.querySelectorAll<HTMLElement>(".home__intro-photo-slot")
+      );
+      return (
+        slots.find((el) => el.offsetWidth > 0 && el.offsetHeight > 0) ?? null
+      );
+    };
+
+    const computeExpandMetrics = () => {
+      if (!introStage || !portraitImg) {
+        return {
+          slotTop: 0,
+          slotRight: 0,
+          slotBottom: 0,
+          slotLeft: 0,
+          slotRadius: 18,
+          x0: 0,
+          y0: 0,
+          scale0: 1,
+        };
+      }
+
+      const stageRect = introStage.getBoundingClientRect();
+      const stageW = Math.max(1, stageRect.width);
+      const stageH = Math.max(1, stageRect.height);
+      const slot = getActiveSlot();
+
+      if (!slot) {
+        return {
+          slotTop: 0,
+          slotRight: 0,
+          slotBottom: 0,
+          slotLeft: 0,
+          slotRadius: 18,
+          x0: 0,
+          y0: 0,
+          scale0: 1,
+        };
+      }
+
+      const slotRect = slot.getBoundingClientRect();
+      const slotLeft = Math.max(0, slotRect.left - stageRect.left);
+      const slotTop = Math.max(0, slotRect.top - stageRect.top);
+      const slotW = Math.max(1, slotRect.width);
+      const slotH = Math.max(1, slotRect.height);
+      const slotRight = Math.max(0, stageW - (slotLeft + slotW));
+      const slotBottom = Math.max(0, stageH - (slotTop + slotH));
+      const slotRadius =
+        parseFloat(window.getComputedStyle(slot).borderTopLeftRadius) || 18;
+
+      // Mede a posição real do recorte PNG no estado final (sem transformações de animação ou scroll lateral)
+      const prevScrollLeft = hViewport ? hViewport.scrollLeft : 0;
+      const prevWrapTransform = portraitWrap ? portraitWrap.style.transform : "";
+      const prevParallaxTransform = portraitParallax ? portraitParallax.style.transform : "";
+      if (hViewport) hViewport.scrollLeft = 0;
+      if (portraitWrap) portraitWrap.style.transform = "none";
+      if (portraitParallax) portraitParallax.style.transform = "none";
+
+      const imgRect = portraitImg.getBoundingClientRect();
+
+      if (hViewport) hViewport.scrollLeft = prevScrollLeft;
+      if (portraitWrap) portraitWrap.style.transform = prevWrapTransform;
+      if (portraitParallax) portraitParallax.style.transform = prevParallaxTransform;
+
+      const faceX = imgRect.left - stageRect.left + imgRect.width * ABOUT_FOCAL_X;
+      const faceY = imgRect.top - stageRect.top + imgRect.height * ABOUT_FOCAL_Y;
+
+      const slotCenterX = slotLeft + slotW / 2;
+      const slotCenterY = slotTop + slotH / 2;
+
+      // Escala inicial mais fechada para dar foco editorial direto no rosto dentro do quadro arredondado
+      const scale0 = Math.min(0.85, Math.max(0.36, (slotH * 4.45) / Math.max(1, imgRect.height)));
+      const x0 = slotCenterX - faceX * scale0;
+      const y0 = slotCenterY - faceY * scale0;
+
+      return {
+        slotTop,
+        slotRight,
+        slotBottom,
+        slotLeft,
+        slotRadius,
+        x0,
+        y0,
+        scale0,
+      };
+    };
+
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        defaults: { ease: "power3.out", duration: 0.9 },
+      });
+
+      tl.from(".home__top", { y: -16, opacity: 0, duration: 0.7 }, 0)
+        .from(".home__title", { y: 28, opacity: 0, duration: 0.85 }, 0.14)
+        .from(".home__subtitle", { y: 20, opacity: 0, duration: 0.75 }, 0.26)
+        .from(".home__bottom", { y: 20, opacity: 0, duration: 0.8 }, 0.36);
+
+      // Revelação editorial da tipografia da Sessão 2 ao entrar na tela
+      gsap.from(".home__intro-heading", {
+        y: 38,
+        opacity: 0,
+        duration: 0.9,
+        stagger: 0.08,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: ".home__intro",
+          start: "top 78%",
+          once: true,
+        },
+      });
+
+      // Expansão contínua de UMA ÚNICA camada do retrato (do slot inline direto para o centro ampliado)
+      if (introSection && introStage && introCopy && expandLayer && portraitWrap && portraitImg) {
+        introStage.classList.add("is-expand-ready");
+        portraitWrap.style.transformOrigin = "0 0";
+
+        let metrics = computeExpandMetrics();
+        const expandState = { p: 0 };
+
+        const applyExpandFrame = () => {
+          const p = Math.min(1, Math.max(0, expandState.p));
+          const inv = 1 - p;
+
+          const top = metrics.slotTop * inv;
+          const right = metrics.slotRight * inv;
+          const bottom = metrics.slotBottom * inv;
+          const left = metrics.slotLeft * inv;
+          const radius = metrics.slotRadius * inv;
+
+          const scale = metrics.scale0 + (1 - metrics.scale0) * p;
+          const x = metrics.x0 * inv;
+          const y = metrics.y0 * inv;
+
+          expandLayer.style.clipPath = `inset(${top.toFixed(2)}px ${right.toFixed(2)}px ${bottom.toFixed(2)}px ${left.toFixed(2)}px round ${radius.toFixed(2)}px)`;
+          portraitWrap.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(5)})`;
+        };
+
+        const measureMetricsUnscaled = () => {
+          const prevCopyTransform = introCopy.style.transform;
+          introCopy.style.transform = "none";
+          metrics = computeExpandMetrics();
+          introCopy.style.transform = prevCopyTransform;
+        };
+
+        // Posiciona o frame inicial imediatamente e recalcula caso o PNG ainda esteja carregando
+        applyExpandFrame();
+        const onPortraitLoad = () => {
+          measureMetricsUnscaled();
+          applyExpandFrame();
+        };
+        if (!portraitImg.complete) {
+          portraitImg.addEventListener("load", onPortraitLoad, { once: true });
+        }
+
+        // Estado inicial das camadas internas:
+        // - Animação de entrada aplicada exclusivamente ao título + selo Top 5
+        // - O retrato da mulher é contínuo (sem fade/pop-in)
+        if (aboutArcs) {
+          gsap.set(aboutArcs, { opacity: 0, scale: 0.98, yPercent: 3 });
+        }
+        if (aboutHeader) {
+          gsap.set(aboutHeader, { y: "0vh" });
+        }
+        if (aboutDisplayParts.length > 0) {
+          aboutDisplayParts.forEach((el, idx) => {
+            const isLast = idx === aboutDisplayParts.length - 1;
+            gsap.set(el, {
+              opacity: 0,
+              y: isLast ? 44 : 26 + idx * 6,
+              filter: isLast ? "blur(14px)" : `blur(${6 + idx * 3}px)`,
+            });
+          });
+        }
+
+        // 1) Animações comprometidas separadas (abrir cadenciado / fechar imediato)
+        let stateTl: gsap.core.Timeline | null = null;
+
+        const playOpen = (instant = false) => {
+          stateTl?.kill();
+          introSection.classList.add("nav--light");
+          introSection.classList.remove("nav--dark");
+          window.dispatchEvent(new Event("riviera:nav-sync"));
+
+          if (instant) {
+            expandState.p = 1;
+            applyExpandFrame();
+            gsap.set(introCopy, { opacity: 0, scale: 0.96 });
+            if (aboutArcs) gsap.set(aboutArcs, { opacity: 1 });
+            if (aboutDisplayParts.length > 0) {
+              gsap.set(aboutDisplayParts, { opacity: 1, y: 0, filter: "blur(0px)" });
+            }
+            return;
+          }
+
+          const tl = gsap.timeline();
+          stateTl = tl;
+
+          // A própria mulher desliza e cresce continuamente do slot inline para o centro ampliado
+          tl.to(
+            expandState,
+            {
+              p: 1,
+              duration: 0.9,
+              ease: "power3.inOut",
+              onUpdate: applyExpandFrame,
+            },
+            0
+          );
+
+          tl.to(
+            introCopy,
+            {
+              opacity: 0,
+              scale: 0.96,
+              duration: 0.34,
+              ease: "power2.in",
+            },
+            0
+          );
+
+          if (aboutArcs) {
+            tl.to(
+              aboutArcs,
+              {
+                opacity: 1,
+                duration: 0.75,
+                ease: "power2.out",
+              },
+              0.4
+            );
+          }
+
+          // Animação de entrada EXCLUSIVA no selo Top 5 + título "Welcome to / Riviera Beauty"
+          if (aboutDisplayParts.length > 0) {
+            aboutDisplayParts.forEach((el, idx) => {
+              const isLast = idx === aboutDisplayParts.length - 1;
+              tl.to(
+                el,
+                {
+                  opacity: 1,
+                  y: 0,
+                  filter: "blur(0px)",
+                  duration: isLast ? 1.05 : 0.82 + idx * 0.08,
+                  ease: isLast ? "power2.out" : "power3.out",
+                },
+                0.42 + idx * 0.14
+              );
+            });
+          }
+        };
+
+        const playClose = () => {
+          stateTl?.kill();
+          introSection.classList.remove("nav--light");
+          introSection.classList.add("nav--dark");
+          window.dispatchEvent(new Event("riviera:nav-sync"));
+
+          const tl = gsap.timeline();
+          stateTl = tl;
+
+          tl.to(
+            expandState,
+            {
+              p: 0,
+              duration: 0.62,
+              ease: "power3.inOut",
+              onUpdate: applyExpandFrame,
+            },
+            0
+          );
+
+          if (aboutArcs) {
+            tl.to(
+              aboutArcs,
+              {
+                opacity: 0,
+                duration: 0.22,
+                ease: "power2.out",
+              },
+              0
+            );
+          }
+
+          if (aboutDisplayParts.length > 0) {
+            aboutDisplayParts.forEach((el, idx) => {
+              const isLast = idx === aboutDisplayParts.length - 1;
+              tl.to(
+                el,
+                {
+                  opacity: 0,
+                  y: isLast ? 38 : 24 + idx * 4,
+                  filter: isLast ? "blur(12px)" : "blur(8px)",
+                  duration: 0.22,
+                  ease: "power2.out",
+                },
+                0
+              );
+            });
+          }
+
+          tl.to(
+            introCopy,
+            {
+              opacity: 1,
+              scale: 1,
+              duration: 0.4,
+              ease: "power2.out",
+            },
+            0.16
+          );
+        };
+
+        const openTrigger = ScrollTrigger.create({
+          trigger: introSection,
+          start: "top -28%",
+          onEnter: () => playOpen(false),
+          onLeaveBack: () => playClose(),
+          onRefresh: () => {
+            measureMetricsUnscaled();
+            applyExpandFrame();
+          },
+        });
+
+        // Se a página carregar já rolada abaixo do gatilho, exibe direto em tela cheia
+        if (openTrigger.progress > 0) {
+          playOpen(true);
+        }
+
+        // 2) Rolagem lateral contínua mantendo fundo de estúdio + círculos em linha:
+        //    - Painel 1 ("Welcome to / Riviera Beauty" + retrato) desliza para a esquerda
+        //    - Painel 2 ("Crafted with genuine care" + textos com Codrops Effect 1) entra pela direita
+        //    - Extensível: basta adicionar novos .home__about-h-panel na trilha horizontal
+        const panelShiftCount = Math.max(1, hPanels.length - 1);
+        const horizontalTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: introSection,
+            start: "top -30%",
+            end: "bottom bottom",
+            scrub: 0.45,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        if (aboutArcs) {
+          horizontalTl.to(
+            aboutArcs,
+            {
+              scale: 1.07,
+              xPercent: -6,
+              yPercent: -3,
+              ease: "none",
+              duration: 1,
+            },
+            0
+          );
+        }
+
+        if (aboutHeader) {
+          horizontalTl.fromTo(
+            aboutHeader,
+            { y: "0vh" },
+            {
+              y: "-3vh",
+              ease: "none",
+              duration: 0.18,
+            },
+            0
+          );
+        }
+
+        if (portraitParallax) {
+          horizontalTl
+            .fromTo(
+              portraitParallax,
+              { y: "1.5vh", scale: 1 },
+              {
+                y: "-2vh",
+                scale: 1.03,
+                ease: "none",
+                duration: 0.18,
+              },
+              0
+            )
+            .to(
+              portraitParallax,
+              {
+                xPercent: -8,
+                ease: "none",
+                duration: 0.48,
+              },
+              0.14
+            );
+        }
+
+        if (hViewport && panelShiftCount > 0) {
+          const scrollState = { x: 0 };
+          horizontalTl.to(
+            scrollState,
+            {
+              x: () => window.innerWidth * panelShiftCount,
+              ease: "none",
+              duration: 0.46,
+              onUpdate: () => {
+                hViewport.scrollLeft = scrollState.x;
+              },
+            },
+            0.14
+          );
+        }
+
+        // Mesma animação de entrada do "Welcome to / Riviera Beauty" nas 3 linhas do título do Slide 2
+        const storyTitleLines = Array.from(
+          root.querySelectorAll<HTMLElement>(".home__story-title-line")
+        );
+        storyTitleLines.forEach((lineEl, idx) => {
+          const isLast = idx === storyTitleLines.length - 1;
+          horizontalTl.fromTo(
+            lineEl,
+            {
+              opacity: 0,
+              y: isLast ? 34 : 22 + idx * 5,
+              filter: isLast ? "blur(12px)" : "blur(8px)",
+            },
+            {
+              opacity: 1,
+              y: 0,
+              filter: "none",
+              ease: "power2.out",
+              duration: 0.16,
+            },
+            0.28 + idx * 0.045
+          );
+        });
+
+        // Codrops ScrollBlurTypography (Effect 1) determinístico: garante 100% das letras nítidas exatamente em t = 0.60
+        const allStoryChars: HTMLElement[] = [];
+        storyBlurEls.forEach((el) => {
+          el.classList.add("scroll-blur-text", "scroll-blur-text--effect-1");
+          const split = new SplitType(el, { types: ["words", "chars"] });
+          storySplits.push(split);
+          if (split.chars) {
+            allStoryChars.push(...split.chars);
+          }
+        });
+
+        if (allStoryChars.length > 0) {
+          const blurState = { p: 0 };
+          const totalChars = allStoryChars.length;
+          const waveWidth = 0.22;
+
+          const applyStoryBlur = () => {
+            const p = Math.min(1, Math.max(0, blurState.p));
+            const denom = Math.max(1, totalChars - 1);
+            for (let i = 0; i < totalChars; i++) {
+              const startAt = (i / denom) * (1 - waveWidth);
+              const local = (p - startAt) / waveWidth;
+              const ch = allStoryChars[i];
+              if (local <= 0) {
+                ch.style.opacity = "0";
+                ch.style.filter = "blur(10px)";
+              } else if (local >= 1) {
+                ch.style.opacity = "1";
+                ch.style.filter = "none";
+              } else {
+                ch.style.opacity = local.toFixed(3);
+                ch.style.filter = `blur(${((1 - local) * 10).toFixed(2)}px)`;
+              }
+            }
+          };
+
+          applyStoryBlur();
+          horizontalTl.to(
+            blurState,
+            {
+              p: 1,
+              ease: "none",
+              duration: 0.38,
+              onUpdate: applyStoryBlur,
+            },
+            0.22
+          );
+        }
+      }
+    }, pageRef);
+
+    // Recalcula coordenadas assim que as fontes Albra terminam de carregar
+    let cancelled = false;
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (!cancelled) {
+          ScrollTrigger.refresh();
+        }
+      });
+    }
+
+    return () => {
+      cancelled = true;
+      storySplits.forEach((s) => s.revert());
+      storyBlurEls.forEach((el) =>
+        el.classList.remove("scroll-blur-text", "scroll-blur-text--effect-1")
+      );
+      introStage?.classList.remove("is-expand-ready");
+      introSection?.classList.remove("nav--light");
+      introSection?.classList.add("nav--dark");
+      if (expandLayer) expandLayer.style.clipPath = "";
+      if (hViewport) hViewport.scrollLeft = 0;
+      if (portraitWrap) {
+        portraitWrap.style.transform = "";
+        portraitWrap.style.transformOrigin = "";
+      }
+      ctx.revert();
+    };
+  }, []);
+
+  const handleSmoothScroll = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    href: string
+  ) => {
+    if (!href.startsWith("#")) return;
+    const id = href.slice(1);
+    const target = document.getElementById(id);
+    if (target || id === "home") {
+      e.preventDefault();
+      setActiveNav(href);
+      scrollToSection(id === "home" ? "top" : id);
+    }
+  };
+
+  return (
+    <div ref={pageRef} className="home__page">
+      {/* ─── TOPO FIXO: sempre pill glass (escala real no topo/subindo, reduzida descendo) ─── */}
+      <header
+        className={`home__top${navCompact ? " is-compact" : ""}${
+          navOnLight ? " is-on-light" : ""
+        }`}
+      >
+        <div className="home__top-inner">
+          <Link
+            href="#home"
+            className="home__logo"
+            aria-label="Riviera Beauty — Home"
+            onClick={(e) => handleSmoothScroll(e, "#home")}
+          >
+            <RivieraLogoSvg className="home__logo-svg" />
+          </Link>
+
+          <nav
+            ref={navRef}
+            className="home__nav desktop__content"
+            aria-label="Main navigation"
+            onMouseLeave={() => setHoveredNav(null)}
+          >
+            <span
+              className="home__nav__indicator"
+              aria-hidden="true"
+              style={{
+                width: `${indicatorStyle.width}px`,
+                transform: `translate3d(${indicatorStyle.left}px, 0, 0)`,
+                opacity: indicatorStyle.ready ? 1 : 0,
+              }}
+            />
+            {NAV_LINKS.map((link) => {
+              const isHighlighted = highlightedNav === link.href;
+              const isCurrent = activeNav === link.href;
+              return (
+                <a
+                  key={link.label}
+                  ref={(el) => {
+                    navLinkRefs.current[link.href] = el;
+                  }}
+                  href={link.href}
+                  onMouseEnter={() => setHoveredNav(link.href)}
+                  onFocus={() => setHoveredNav(link.href)}
+                  onBlur={() => setHoveredNav(null)}
+                  onClick={(e) => handleSmoothScroll(e, link.href)}
+                  className={isHighlighted ? "home__nav__link is-active" : "home__nav__link"}
+                  aria-current={isCurrent ? "page" : undefined}
+                >
+                  {link.label}
+                </a>
+              );
+            })}
+          </nav>
+
+          <div className="home__top-actions">
+            <Link
+              href="/fonts"
+              className="home__fonts-link"
+              title="Abrir painel para testar todas as fontes instaladas"
+            >
+              <Type size={13} aria-hidden="true" />
+              <span>Fontes</span>
+            </Link>
+
+            <a
+              href="/reference"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="home__cta"
+              title="Abrir site de referência em nova janela"
+            >
+              <span>Book Appointment</span>
+              <ArrowRight size={14} aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      </header>
+
+      {/* ─── SESSÃO 1: HERO ─── */}
+      <section className="home__hero section nav--light" id="home">
+        <img src={HERO_BG} alt="" aria-hidden="true" className="home__bg" />
+        <div aria-hidden="true" className="home__overlay" />
+
+        {/* MEIO: título display + subtítulo */}
+        <div className="home__mid">
+          <h1 className="home__title">
+            <span
+              className="home__title-line"
+              style={{ display: "block", whiteSpace: "nowrap" }}
+            >
+              Wake up with
+            </span>
+            <span
+              className="home__title-line"
+              style={{ display: "block", whiteSpace: "nowrap" }}
+            >
+              straight hair,
+            </span>
+            <span
+              className="home__title-line"
+              style={{ display: "block", whiteSpace: "nowrap" }}
+            >
+              ready for everyday
+            </span>
+            <span
+              className="home__title-line"
+              style={{ display: "block", whiteSpace: "nowrap" }}
+            >
+              life in Sydney.
+            </span>
+          </h1>
+          <p className="home__subtitle" style={{ maxWidth: "none" }}>
+            <span
+              className="home__subtitle-line"
+              style={{ display: "block", whiteSpace: "nowrap" }}
+            >
+              Personalised Nanoplastia and smoothing treatments built
+            </span>
+            <span
+              className="home__subtitle-line"
+              style={{ display: "block", whiteSpace: "nowrap" }}
+            >
+              for Sydney&apos;s coastal humidity and full calendars.
+            </span>
+          </p>
+        </div>
+
+        {/* FUNDO: pill scroll to discover (esq.) | pilha de cards expansível (dir.) */}
+        <div className="home__bottom">
+          <a
+            href="#about"
+            className="home__scroll-pill"
+            onClick={(e) => handleSmoothScroll(e, "#about")}
+          >
+            <span className="home__scroll-pill__icon" aria-hidden="true">
+              <ArrowDown size={13} />
+            </span>
+            <span>Scroll to discover</span>
+          </a>
+
+          <div
+            className={`home__stack${stackOpen ? " is-expanded" : ""}`}
+            onMouseEnter={() => setStackOpen(true)}
+            onMouseLeave={() => setStackOpen(false)}
+            onFocus={() => setStackOpen(true)}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                setStackOpen(false);
+              }
+            }}
+            aria-label="Tratamentos em destaque"
+          >
+            {STACK_CARDS.map((card, index) => (
+              <a
+                key={card.id}
+                href={card.href}
+                className={`home__stack-card home__stack-card--${index}`}
+                onClick={(e) => {
+                  if (!stackOpen && window.matchMedia("(hover: none)").matches) {
+                    e.preventDefault();
+                    setStackOpen(true);
+                    return;
+                  }
+                  handleSmoothScroll(e, card.href);
+                }}
+              >
+                <div className="home__stack-card__media">
+                  <img
+                    src={card.img}
+                    alt={card.alt}
+                    className="home__stack-card__img"
+                  />
+                </div>
+                <div className="home__stack-card__body">
+                  <span className="home__stack-card__eyebrow">{card.eyebrow}</span>
+                  <p className="home__stack-card__text">{card.summary}</p>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── SESSÃO 2: FOLHA BRANCA ARREDONDADA + EXPANSÃO PARA ABOUT US ─── */}
+      <section id="about" className="home__intro section nav--dark">
+        <div className="home__intro-stage">
+          <div className="home__intro-copy">
+            <div className="home__intro-inner home__intro-desktop">
+              <h2 className="home__intro-heading">More than seven years</h2>
+
+              <div className="home__intro-spread">
+                <div className="home__intro-photo-slot" aria-hidden="true">
+                  <img
+                    src={ABOUT_FOUNDER_IMG}
+                    alt=""
+                    className="home__intro-photo-fallback"
+                  />
+                </div>
+                <h2 className="home__intro-heading home__intro-heading--inline">
+                  of experience
+                </h2>
+              </div>
+
+              <h2 className="home__intro-heading">specialising in hair</h2>
+              <h2 className="home__intro-heading home__intro-heading--last">
+                transformations.
+              </h2>
+            </div>
+
+            <div className="home__intro-inner home__intro-mobile">
+              <h2 className="home__intro-heading">
+                More than seven years of experience specialising in hair transformations.
+              </h2>
+              <div className="home__intro-photo-slot" aria-hidden="true">
+                <img
+                  src={ABOUT_FOUNDER_IMG}
+                  alt=""
+                  className="home__intro-photo-fallback"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Camada única que se expande continuamente do slot inline até 100% da tela e desliza lateralmente */}
+          <div className="home__intro-expand-layer">
+            {/* Camada 0 (FIXA): Estúdio limpo + círculos em linha contínuos durante toda a rolagem lateral */}
+            <div className="home__about-studio-bg" aria-hidden="true" />
+
+            <svg
+              className="home__about-arcs"
+              viewBox="0 0 1440 900"
+              fill="none"
+              preserveAspectRatio="xMidYMid slice"
+              aria-hidden="true"
+            >
+              <circle
+                cx="720"
+                cy="740"
+                r="580"
+                stroke="rgba(255, 247, 240, 0.11)"
+                strokeWidth="1"
+              />
+              <circle
+                cx="220"
+                cy="900"
+                r="460"
+                stroke="rgba(255, 247, 240, 0.08)"
+                strokeWidth="1"
+              />
+              <circle
+                cx="1220"
+                cy="900"
+                r="460"
+                stroke="rgba(255, 247, 240, 0.08)"
+                strokeWidth="1"
+              />
+            </svg>
+
+            {/* Viewport + trilha de rolagem lateral sem transform (permite mix-blend-mode real com o fundo e círculos) */}
+            <div className="home__about-h-viewport">
+              <div className="home__about-h-track">
+              {/* Painel 1: Selo Top 5 + "Welcome to / Riviera Beauty" + Retrato da fundadora */}
+              <div className="home__about-h-panel home__about-h-panel--welcome">
+                <div className="home__about-behind">
+                  <div className="home__about-header">
+                    <span className="home__about-badge home__about-display-part">
+                      Top 5 Salons in Australia
+                    </span>
+                    <h2 className="home__about-display">
+                      <span className="home__about-display-line home__about-display-part">
+                        Welcome to
+                      </span>
+                      <span className="home__about-display-line home__about-display-part">
+                        Riviera Beauty
+                      </span>
+                    </h2>
+                  </div>
+                </div>
+
+                {/* Camada na frente do texto: retrato centralizado */}
+                <div className="home__about-portrait-wrap">
+                  <div className="home__about-portrait-parallax">
+                    <img
+                      src={ABOUT_FOUNDER_CUTOUT}
+                      alt="Founder of Riviera Beauty — over seven years specialising in hair transformations"
+                      className="home__about-portrait-img"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Painel 2: Título em 3 linhas à esquerda + textos juntos à direita (sem linhas divisórias) */}
+              <div
+                className="home__about-h-panel home__about-h-panel--story"
+                aria-label="About Riviera Beauty"
+              >
+                <div className="home__story-layout">
+                  <div className="home__story-header">
+                    <h3 className="home__story-title">
+                      <span className="home__story-title-line">Crafted with</span>
+                      <span className="home__story-title-line">genuine care</span>
+                      <span className="home__story-title-line">every visit.</span>
+                    </h3>
+                  </div>
+
+                  <div className="home__story-body">
+                    <p className="home__story-text home__story-blur-text">
+                      What began in a small home garage has grown into one of Sydney&apos;s leading
+                      destinations for Nanoplasty and professional hair-smoothing treatments, today,
+                      our highly trained team is known for delivering personalised care, premium
+                      Brazilian treatments and consistently beautiful results. We are proud to offer
+                      our exclusive 100% straight result guarantee for Nanoplasty.
+                    </p>
+                    <p className="home__story-text home__story-blur-text">
+                      With more than 450 five-star Google reviews and recognition among
+                      Australia&apos;s Top 5 salons, our reputation has been built on trust,
+                      expertise and genuine care for every client who walks through our doors.
+                    </p>
+                    <p className="home__story-text home__story-text--closing home__story-blur-text">
+                      At Riviera Beauty, we don&apos;t simply straighten hair. We help women save
+                      time, feel confident and fall in love with their hair again.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── SESSÃO 3: CONSULTA STEP-BY-STEP DE SERVIÇOS + FRESHA DEEP-LINK ─── */}
+      <ServicesConsultationSection />
+
+      {/* Barra de rolagem customizada — apenas pill branca em efeito glass */}
+      <GlassScrollbar />
+    </div>
+  );
+}

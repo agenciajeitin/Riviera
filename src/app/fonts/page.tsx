@@ -1,4 +1,4 @@
-import { FontsShowcaseClient } from "@/components/FontsShowcaseClient";
+import { FontsShowcaseClient } from "@/components/dev/FontsShowcaseClient";
 
 export const metadata = {
   title: "Painel de Fontes — Riviera Beauty",

@@ -1,0 +1,22 @@
+/* Riviera Beauty — global styles (pill-rounded glass Services toolbar) */
+@import "tailwindcss";
+@import "lenis/dist/lenis.css";
+@import "flatpickr/dist/flatpickr.min.css";
+@import "./fonts.css";
+@import "./reference/kalm.css";
+@import "./reference/animations.css";
+@import "./landing/home.css";
+@import "./landing/services.css";
+@import "./windows/window.css";
+
+@theme {
+  --color-cream: #fff7f0;
+  --color-espresso: #382718;
+  --color-sage: #405e38;
+  --color-pill-sand: #ebe3ce;
+  --color-pill-blush: #e8c9b5;
+  --color-pill-olive: #c6ccb8;
+  --font-display: "Albra Sans", Arial, sans-serif;
+  --font-editorial: "Albra Sans", Arial, sans-serif;
+  --font-body: var(--font-montserrat), "Montserrat", Arial, sans-serif;
+}
