@@ -16,6 +16,7 @@ import { ServicesConsultationSection } from "./sections/ServicesConsultationSect
 import { ProfessionalsSection } from "./sections/ProfessionalsSection";
 import { GoogleReviewsSection } from "./sections/GoogleReviewsSection";
 import { GallerySection } from "./sections/GallerySection";
+import { FooterSection } from "./sections/FooterSection";
 
 const NAV_LINKS = [
   { label: "Home", href: "#home" },
@@ -1237,6 +1238,9 @@ export function HomeHeroClient() {
 
       {/* ─── SESSÃO 6: AVALIAÇÕES DO GOOGLE (CARDS FLUTUANTES + TÍTULO CENTRAL) ─── */}
       <GoogleReviewsSection />
+
+      {/* ─── RODAPÉ: ENDEREÇO, HORÁRIOS E REDES ─── */}
+      <FooterSection />
 
       {/* Barra de rolagem customizada — apenas pill branca em efeito glass */}
       <GlassScrollbar />

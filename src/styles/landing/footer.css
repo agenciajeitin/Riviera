@@ -1,0 +1,516 @@
+/* ============================================================
+   FOOTER (.rv-footer-*): Riviera Beauty
+   Banner com foto, que surge do creme da página, e abaixo o
+   verde oliva com assinatura, links, endereço e horários.
+   ============================================================ */
+
+.rv-footer {
+  /* Mesmo recuo do navbar: logo à esquerda, botão à direita (11px mais para fora) */
+  --rv-footer-left: var(--ds-nav-inset);
+  --rv-footer-right: calc(var(--ds-nav-inset) - 11px);
+  /* Rolagem com o banner parado antes de o rodapé começar a subir */
+  --rv-footer-hold: 45vh;
+  --rv-footer-line: 1px dashed rgba(255, 247, 240, 0.26);
+
+  position: relative;
+  z-index: 7;
+  color: #fff7f0;
+  /* Mesmo verde oliva escuro da seção About */
+  background-color: #3e3729;
+  font-family: var(--font-montserrat), "Montserrat", Arial, sans-serif;
+}
+
+/* ============ BANNER ============ */
+.rv-footer__banner {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  padding: 12vh 24px 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.rv-footer__banner-img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--rv-banner-pos);
+}
+
+.rv-footer__banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(62, 45, 30, 0.42) 0%, rgba(62, 45, 30, 0.6) 100%);
+}
+
+/* Paradas em curva suave: o degradê não marca linha */
+.rv-footer__fade {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--rv-footer-hold);
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    #fff7f0 0%,
+    rgba(255, 247, 240, 0.97) 12%,
+    rgba(255, 247, 240, 0.86) 27%,
+    rgba(255, 247, 240, 0.62) 45%,
+    rgba(255, 247, 240, 0.34) 64%,
+    rgba(255, 247, 240, 0.12) 83%,
+    rgba(255, 247, 240, 0) 100%
+  );
+}
+
+.rv-footer__banner-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(26px, 4svh, 40px);
+  text-align: center;
+}
+
+.rv-footer__headline {
+  margin: 0;
+  font-family: "Albra Sans", Arial, sans-serif;
+  font-size: clamp(42px, min(6.2vw, 11svh), 104px);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  white-space: pre-line;
+  color: #fff7f0;
+}
+
+/* Pill do site, na versão para fundo escuro, com a seta em círculo */
+.rv-footer__pill {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  height: 52px;
+  padding: 0 6px 0 24px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-decoration: none;
+  color: #382718;
+  background-color: #fff7f0;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rv-footer__pill::before {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  background: #e2cda8;
+  transition: top 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rv-footer__pill:hover {
+  transform: translateY(-2px);
+}
+
+.rv-footer__pill:hover::before {
+  top: 0;
+}
+
+.rv-footer__pill-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: #fff7f0;
+  background-color: #382718;
+}
+
+.rv-footer__pill-icon svg {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rv-footer__pill:hover .rv-footer__pill-icon svg {
+  transform: translateX(3px);
+}
+
+/* ============ ASSINATURA + VISITA ============ */
+.rv-footer__body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 68vh;
+  margin-top: var(--rv-footer-hold);
+  border-radius: clamp(28px, 3.4vw, 52px) clamp(28px, 3.4vw, 52px) 0 0;
+  padding: clamp(56px, 9vh, 100px) var(--rv-footer-right) clamp(32px, 5vh, 56px)
+    var(--rv-footer-left);
+  background:
+    radial-gradient(50% 46% at 50% 50%, rgba(73, 66, 48, 0.85) 0%, rgba(73, 66, 48, 0) 100%),
+    #3e3729;
+}
+
+.rv-footer__lead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 36px 24px;
+  padding-bottom: clamp(44px, 7vh, 72px);
+}
+
+.rv-footer__title {
+  margin: 0;
+  font-family: "Albra Sans", Arial, sans-serif;
+  font-size: clamp(42px, 5.2vw, 92px);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
+/* "Riviera" da logo, com a base das letras na mesma linha do texto */
+.rv-footer__signature {
+  --rv-footer-sign: 4.9em;
+
+  position: relative;
+  display: inline-block;
+  width: var(--rv-footer-sign);
+  height: calc(var(--rv-footer-sign) * 0.2255);
+  margin: -0.4em 0 0 0.06em;
+}
+
+.rv-footer__signature svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.rv-footer__signature .riviera-logo__beauty {
+  display: none;
+}
+
+.rv-footer__visit {
+  flex: none;
+  width: 300px;
+}
+
+.rv-footer__visit-label {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.rv-footer__visit-row {
+  display: flex;
+  gap: 6px;
+}
+
+.rv-footer__status {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: #382718;
+  background-color: #fff7f0;
+}
+
+.rv-footer__dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background-color: #c98f6c;
+}
+
+.rv-footer__dot.is-open {
+  background-color: #5f8f4e;
+}
+
+.rv-footer__round {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  color: #382718;
+  background-color: #fff7f0;
+  transition: background-color 0.25s ease;
+}
+
+.rv-footer__round--small {
+  width: 34px;
+  height: 34px;
+}
+
+.rv-footer__round:hover,
+.rv-footer__legal a:hover .rv-footer__round {
+  background-color: #e2cda8;
+}
+
+/* ============ COLUNAS ============ */
+.rv-footer__cols {
+  display: grid;
+  /* A última coluna tem a largura do bloco de cima, para as bordas baterem */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 300px;
+  gap: 40px clamp(24px, 3.6vw, 64px);
+  padding: clamp(32px, 5vh, 48px) 0 clamp(44px, 7vh, 72px);
+  border-top: var(--rv-footer-line);
+}
+
+.rv-footer__col h3 {
+  margin: 0 0 16px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: #e2cda8;
+}
+
+.rv-footer__social {
+  display: grid;
+  width: fit-content;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rv-footer__social-pill {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 46px;
+  padding: 0 20px 0 17px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  color: #382718;
+  background-color: #fff7f0;
+  transition: background-color 0.25s ease;
+}
+
+.rv-footer__social-pill:hover {
+  background-color: #e2cda8;
+}
+
+.rv-footer__address a {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.6;
+  text-decoration: none;
+  color: #fff7f0;
+  transition: color 0.2s ease;
+}
+
+.rv-footer__address a:hover {
+  color: #e2cda8;
+}
+
+.rv-footer__address {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  font-style: normal;
+}
+
+.rv-footer__address a:first-child {
+  font-size: 18px;
+}
+
+.rv-footer__address span {
+  display: block;
+}
+
+.rv-footer__hours {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.rv-footer__hours > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: rgba(255, 247, 240, 0.8);
+}
+
+.rv-footer__hours > .is-today {
+  font-weight: 600;
+  color: #fff7f0;
+}
+
+.rv-footer__hours dt,
+.rv-footer__hours dd {
+  margin: 0;
+  white-space: nowrap;
+}
+
+/* ============ LINHA FINAL ============ */
+.rv-footer__legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-top: auto;
+  padding-top: clamp(20px, 3vh, 28px);
+  border-top: var(--rv-footer-line);
+  font-size: 14px;
+  color: rgba(255, 247, 240, 0.76);
+}
+
+.rv-footer__legal a {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: #fff7f0;
+}
+
+.rv-footer a:focus-visible {
+  outline: 2px solid #fff7f0;
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.rv-footer a.rv-footer__social-pill:focus-visible,
+.rv-footer a.rv-footer__pill:focus-visible {
+  border-radius: 999px;
+}
+
+.rv-footer a.rv-footer__round:focus-visible {
+  border-radius: 50%;
+}
+
+/* ============ MOVIMENTO ============ */
+@media (prefers-reduced-motion: no-preference) {
+  .rv-footer__headline,
+  .rv-footer__pill,
+  .rv-footer__col {
+    opacity: 0;
+    filter: blur(10px);
+    translate: 0 22px;
+    transition:
+      opacity 0.8s ease,
+      filter 0.8s ease,
+      translate 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .rv-footer__col:nth-child(2) { transition-delay: 0.08s; }
+  .rv-footer__col:nth-child(3) { transition-delay: 0.16s; }
+
+  .is-shown .rv-footer__headline,
+  .is-shown .rv-footer__pill,
+  .is-shown .rv-footer__col {
+    opacity: 1;
+    filter: none;
+    translate: none;
+  }
+
+  /* Mesma escrita da logo no navbar (keyframes em home.css), em ritmo de assinatura */
+  .rv-footer__signature .riviera-logo__mask-rect {
+    transform: scaleX(0);
+  }
+
+  .rv-footer__signature .riviera-logo__dot {
+    opacity: 0;
+  }
+
+  .is-writing .riviera-logo__mask-rect {
+    animation: rivieraLogoWrite 2.4s cubic-bezier(0.45, 0.05, 0.3, 1) 0.2s both;
+  }
+
+  .is-writing .riviera-logo__dot--1 {
+    animation: rivieraLogoDot1 2.4s ease-out 0.2s both;
+  }
+
+  .is-writing .riviera-logo__dot--2 {
+    animation: rivieraLogoDot2 2.4s ease-out 0.2s both;
+  }
+}
+
+/* ============ TELAS MENORES ============ */
+@media (max-width: 940px) {
+  .rv-footer__cols {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+
+  .rv-footer__col:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .rv-footer__lead {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 767px) {
+  /* No celular o recuo do navbar apertaria o conteúdo */
+  .rv-footer {
+    --rv-footer-left: var(--home-px);
+    --rv-footer-right: var(--home-px);
+  }
+
+  .rv-footer__banner-img {
+    object-position: var(--rv-banner-pos-mobile);
+  }
+
+  .rv-footer__visit {
+    width: 100%;
+    max-width: 360px;
+  }
+
+  .rv-footer__cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rv-footer__hours {
+    max-width: 360px;
+  }
+}
+
+/* Assinatura na própria linha, maior e sem encostar no texto de cima */
+@media (max-width: 479px) {
+  .rv-footer__title {
+    white-space: normal;
+  }
+
+  .rv-footer__signature {
+    --rv-footer-sign: 6.3em;
+
+    display: block;
+    margin: 0.12em 0 0.3em;
+  }
+}
