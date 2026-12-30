@@ -158,41 +158,75 @@
   );
 }
 
-/* ============ BOTÃO ABRIR / SAIR ============ */
-.rv-gallery__toggle {
+/* ============ BOTÃO ABRIR / SAIR ============
+   Tamanho e tipografia vêm do botão do site (.rv-services-stage__btn, em services.css).
+   Aqui ficam a posição, a cor escura e a cortina branca do hover. */
+.rv-gallery__stage .rv-gallery__toggle {
   position: absolute;
   z-index: 4;
-  left: 50%;
+  left: 0;
+  right: 0;
   bottom: clamp(24px, 4.5vh, 44px);
-  transform: translateX(-50%);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-width: 168px;
-  height: 50px;
-  padding: 0 22px 0 24px;
-  border: 0;
-  border-radius: 999px;
-  font-family: var(--font-montserrat), "Montserrat", Arial, sans-serif;
-  font-size: 14px;
-  font-weight: 600;
-  white-space: nowrap;
-  color: #382718;
-  background-color: #fff7f0;
-  box-shadow: 0 10px 30px rgba(36, 24, 14, 0.28);
-  cursor: pointer;
-  transition:
-    background-color 0.25s ease,
-    color 0.25s ease;
-}
-
-.rv-gallery__toggle:hover {
+  width: fit-content;
+  min-width: 132px; /* mesma largura em "View gallery" e "Exit gallery" */
+  margin-inline: auto;
+  padding-right: 16px;
+  border: 1px solid #382718;
   color: #fff7f0;
   background-color: #382718;
+  box-shadow: 0 10px 24px rgba(56, 39, 24, 0.14);
+  transition:
+    background-color 0s,
+    border-color 0.3s ease,
+    color 0.3s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s ease;
 }
 
-.rv-gallery__toggle:focus-visible {
+/* Galeria aberta: um fio claro separa o botão das fotos escuras */
+.rv-gallery__stage[data-open] .rv-gallery__toggle {
+  border-color: rgba(255, 247, 240, 0.3);
+}
+
+.rv-gallery__stage .rv-gallery__toggle::before {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  background-color: #fff;
+  transition: top 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rv-gallery__stage .rv-gallery__toggle svg {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Só com mouse: no toque, o hover ficaria preso depois do tap */
+@media (hover: hover) {
+  .rv-gallery__stage .rv-gallery__toggle:hover {
+    border-color: #fff;
+    color: #382718;
+    background-color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px rgba(56, 39, 24, 0.24);
+    /* O fundo só clareia depois que a cortina cobre tudo: sem fio escuro na borda */
+    transition-delay: 0.36s, 0s, 0s, 0s, 0s;
+  }
+
+  .rv-gallery__stage .rv-gallery__toggle:hover::before {
+    top: 0;
+  }
+
+  /* A seta anda na direção em que aponta; o X de sair fica parado */
+  .rv-gallery__stage:not([data-open]) .rv-gallery__toggle:hover svg {
+    transform: translate(2px, -2px);
+  }
+}
+
+.rv-gallery__stage .rv-gallery__toggle:focus-visible {
   outline: 2px solid #fff7f0;
   outline-offset: 3px;
   box-shadow: 0 0 0 7px #382718;
@@ -206,6 +240,12 @@ html.rv-gallery-open .home__scrollbar {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .rv-gallery__stage .rv-gallery__toggle,
+  .rv-gallery__stage .rv-gallery__toggle::before,
+  .rv-gallery__stage .rv-gallery__toggle svg {
+    transition: none;
+  }
+
   .rv-gallery__word,
   .rv-gallery__caption {
     opacity: 1;

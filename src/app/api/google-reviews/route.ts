@@ -28,14 +28,14 @@ interface LegacyPlaceDetailsResponse {
 }
 
 const AVATAR_TONES = [
-  "#6d5642",
-  "#494230",
-  "#8c6d52",
-  "#5a4838",
-  "#7b624b",
-  "#504735",
-  "#96785c",
-  "#614e3d",
+  "#1a73e8",
+  "#188038",
+  "#d93025",
+  "#9334e6",
+  "#c26401",
+  "#007b83",
+  "#c5221f",
+  "#3f51b5",
 ];
 
 function resolvePlaceId(): string {

@@ -21,10 +21,11 @@ export interface GoogleReviewItem {
 export const RIVIERA_GOOGLE_PLACE_ID = "ChIJUbMNuaWxEmsRibuBAEud3So";
 
 export const GOOGLE_REVIEWS_SUMMARY = {
-  rating: "4.9",
+  rating: "5.0",
   totalCount: "457+",
-  eyebrow: "Riviera Beauty’s Google Reviews",
-  headlineLines: ["WHAT OUR CLIENTS", "SAY ABOUT US"] as const,
+  /** O logo do Google entra entre as duas partes */
+  eyebrow: ["Riviera Beauty’s", "Reviews"],
+  headlineLines: ["What our clients", "say about us..."] as const,
   googleUrl: "https://maps.google.com/?cid=3088797864902638473",
 };
 
@@ -56,7 +57,7 @@ export const RIVIERA_GOOGLE_REVIEWS: GoogleReviewItem[] = [
     author: "Thais Silva",
     avatarUrl:
       "https://lh3.googleusercontent.com/a-/ALV-UjWiF2wpb1OLyafuwKE9GEYdGcBSUERSzVrrIZI0juM-QBS_Q5c=s128-c0x00000000-cc-rp-mo",
-    avatarBg: "#6d5642",
+    avatarBg: "#1a73e8",
     rating: 5,
     topic: "Nanoplasty",
     quote:
@@ -68,7 +69,7 @@ export const RIVIERA_GOOGLE_REVIEWS: GoogleReviewItem[] = [
     author: "Frederique Christine",
     avatarUrl:
       "https://lh3.googleusercontent.com/a-/ALV-UjXySr3xBAVXf6FF-bPciOAqinIlDF9eCfRLZU8PSp2D-SZoqKE=s128-c0x00000000-cc-rp-mo",
-    avatarBg: "#494230",
+    avatarBg: "#188038",
     rating: 5,
     topic: "Hair Botox",
     quote:
@@ -80,7 +81,7 @@ export const RIVIERA_GOOGLE_REVIEWS: GoogleReviewItem[] = [
     author: "Leah Rigon",
     avatarUrl:
       "https://lh3.googleusercontent.com/a-/ALV-UjXExrLjEuDsew5uWQdvatvFV09XuC5vyaov6CEldx-6_fOsZEU=s128-c0x00000000-cc-rp-mo",
-    avatarBg: "#8c6d52",
+    avatarBg: "#d93025",
     rating: 5,
     topic: "Signature Nanoplasty",
     quote:
@@ -92,7 +93,7 @@ export const RIVIERA_GOOGLE_REVIEWS: GoogleReviewItem[] = [
     author: "Michelle Ann Perez",
     avatarUrl:
       "https://lh3.googleusercontent.com/a-/ALV-UjVLJxwm_CEy3ADMU7UCKZYKPInswgBEJx6g95CeREpfiepKQk-_=s128-c0x00000000-cc-rp-mo",
-    avatarBg: "#5a4838",
+    avatarBg: "#9334e6",
     rating: 5,
     topic: "Roberta & Team",
     quote:
@@ -104,7 +105,7 @@ export const RIVIERA_GOOGLE_REVIEWS: GoogleReviewItem[] = [
     author: "Maiara Teixeira",
     avatarUrl:
       "https://lh3.googleusercontent.com/a-/ALV-UjWVC8zyuojFjNihFMBA3MBWZqwmc5y67g3Jm8F5ObjCYa0hj-eg6w=s128-c0x00000000-cc-rp-mo",
-    avatarBg: "#7b624b",
+    avatarBg: "#c26401",
     rating: 5,
     topic: "Full Nanoplasty",
     quote:
@@ -116,7 +117,7 @@ export const RIVIERA_GOOGLE_REVIEWS: GoogleReviewItem[] = [
     author: "Reanah Samarasinha",
     avatarUrl:
       "https://lh3.googleusercontent.com/a-/ALV-UjUDFyrDfxgJY2btjvw0c39nSImln02WkRIcPYx_RM1RlhwLvmK2=s128-c0x00000000-cc-rp-mo",
-    avatarBg: "#504735",
+    avatarBg: "#007b83",
     rating: 5,
     topic: "Brazilian Keratin",
     quote:
@@ -128,7 +129,7 @@ export const RIVIERA_GOOGLE_REVIEWS: GoogleReviewItem[] = [
     author: "Prava Sen",
     avatarUrl:
       "https://lh3.googleusercontent.com/a-/ALV-UjW5i9tljrDJPhqegPpQIIIoAfhTOYHZqM41KQz4AKwR9zPcHTqC=s128-c0x00000000-cc-rp-mo",
-    avatarBg: "#96785c",
+    avatarBg: "#c5221f",
     rating: 5,
     topic: "Frizz-Free Nanoplasty",
     quote:
@@ -140,7 +141,7 @@ export const RIVIERA_GOOGLE_REVIEWS: GoogleReviewItem[] = [
     author: "Karen Arias Sánchez",
     avatarUrl:
       "https://lh3.googleusercontent.com/a-/ALV-UjUneFNWcr9G__UaRzs8ZYCybQKPO0e81APSAAQTv3zUIX0yRPUD7g=s128-c0x00000000-cc-rp-mo-ba2",
-    avatarBg: "#614e3d",
+    avatarBg: "#3f51b5",
     rating: 5,
     topic: "Salon & Hospitality",
     quote:

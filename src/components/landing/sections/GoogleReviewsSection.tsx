@@ -4,42 +4,15 @@ import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import SplitType from "split-type";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import {
   GOOGLE_REVIEWS_SUMMARY,
   GoogleReviewItem,
   RIVIERA_GOOGLE_REVIEWS,
 } from "@/data/landing/rivieraReviews";
+import { restoreKerning } from "@/lib/animations/splitText";
+import { GoogleGIcon, GoogleWordmark } from "../ui/GoogleLogoSvg";
 import "@/styles/landing/reviews.css";
-
-function GoogleGIcon({ size = 18 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M21.805 12.23c0-.68-.06-1.36-.185-2.02H12v3.83h5.505a4.71 4.71 0 0 1-2.04 3.09v2.56h3.295c1.93-1.78 3.045-4.4 3.045-7.46Z"
-        fill="#4285F4"
-      />
-      <path
-        d="M12 22c2.76 0 5.08-.91 6.77-2.47l-3.295-2.56c-.915.615-2.09.98-3.475.98-2.67 0-4.93-1.8-5.74-4.22H2.855v2.64A10.22 10.22 0 0 0 12 22Z"
-        fill="#34A853"
-      />
-      <path
-        d="M6.26 13.73A6.13 6.13 0 0 1 5.935 12c0-.6.11-1.18.325-1.73V7.63H2.855A10.22 10.22 0 0 0 1.78 12c0 1.65.395 3.21 1.075 4.37l3.405-2.64Z"
-        fill="#FBBC05"
-      />
-      <path
-        d="M12 6.05c1.505 0 2.85.515 3.91 1.53l2.93-2.93C17.075 3.005 14.76 2 12 2a10.22 10.22 0 0 0-9.145 5.63l3.405 2.64c.81-2.42 3.07-4.22 5.74-4.22Z"
-        fill="#EA4335"
-      />
-    </svg>
-  );
-}
 
 /** Estrela cheia arredondada no estilo oficial dos cards de avaliação do Google */
 function GoogleStarIcon({ size = 14, filled = true }: { size?: number; filled?: boolean }) {
@@ -53,9 +26,23 @@ function GoogleStarIcon({ size = 14, filled = true }: { size?: number; filled?: 
     >
       <path
         d="M9.15 2.32a.92.92 0 0 1 1.7 0l1.79 4.22a.92.92 0 0 0 .77.56l4.57.39a.92.92 0 0 1 .52 1.62l-3.47 3a.92.92 0 0 0-.3.91l1.04 4.46a.92.92 0 0 1-1.37 1l-3.93-2.37a.92.92 0 0 0-.94 0l-3.93 2.37a.92.92 0 0 1-1.37-1l1.04-4.46a.92.92 0 0 0-.3-.91l-3.47-3a.92.92 0 0 1 .52-1.62l4.57-.39a.92.92 0 0 0 .77-.56l1.79-4.22Z"
-        fill={filled ? "#FBBC05" : "#E5DFD7"}
+        fill={filled ? "#FBBC04" : "#DADCE0"}
       />
     </svg>
+  );
+}
+
+function GoogleStars({ rating, size }: { rating: number; size: number }) {
+  return (
+    <span
+      className="rv-reviews__stars"
+      role="img"
+      aria-label={`${rating.toFixed(1)} out of 5 stars`}
+    >
+      {Array.from({ length: 5 }).map((_, idx) => (
+        <GoogleStarIcon key={idx} size={size} filled={idx < Math.round(rating)} />
+      ))}
+    </span>
   );
 }
 
@@ -78,7 +65,6 @@ interface ReviewCardProps {
 
 function GoogleReviewCard({ item, onCardEnter, onCardLeave }: ReviewCardProps) {
   const [imgFailed, setImgFailed] = useState(false);
-  const roundedRating = Math.round(item.rating);
   const showAvatarImg = Boolean(item.avatarUrl) && !imgFailed;
 
   return (
@@ -90,7 +76,7 @@ function GoogleReviewCard({ item, onCardEnter, onCardLeave }: ReviewCardProps) {
       <div className="rv-reviews__card-head">
         <div
           className="rv-reviews__avatar"
-          style={showAvatarImg ? undefined : { backgroundColor: item.avatarBg ?? "#6d5642" }}
+          style={showAvatarImg ? undefined : { backgroundColor: item.avatarBg ?? "#1a73e8" }}
           aria-hidden="true"
         >
           {showAvatarImg ? (
@@ -109,28 +95,17 @@ function GoogleReviewCard({ item, onCardEnter, onCardLeave }: ReviewCardProps) {
 
         <div className="rv-reviews__card-identity">
           <h3 className="rv-reviews__author">{item.author}</h3>
-          <div
-            className="rv-reviews__rating-row"
-            aria-label={`${item.rating.toFixed(1)} out of 5 stars on Google`}
-          >
-            <span className="rv-reviews__stars">
-              {Array.from({ length: 5 }).map((_, idx) => (
-                <GoogleStarIcon key={idx} size={11} filled={idx < roundedRating} />
-              ))}
-            </span>
-          </div>
+          <GoogleStars rating={item.rating} size={14} />
         </div>
       </div>
 
       {/* Comentário completo sem corte */}
       <p className="rv-reviews__quote">{item.quote}</p>
 
-      {/* Rodapé limpo: logo G à esquerda + assunto do comentário (tratamento, equipe ou salão) à direita */}
+      {/* Assunto do comentário em chip, como os filtros do Google, e o G no canto */}
       <div className="rv-reviews__card-foot">
-        <span className="rv-reviews__google-mark" title="Google">
-          <GoogleGIcon size={18} />
-        </span>
         <span className="rv-reviews__topic-tag">{item.topic}</span>
+        <GoogleGIcon size={22} className="rv-reviews__google-mark" />
       </div>
     </article>
   );
@@ -223,6 +198,7 @@ export function GoogleReviewsSection() {
     });
 
     const eyebrow = section.querySelector<HTMLElement>(".rv-reviews__eyebrow");
+    const summaryStars = section.querySelectorAll(".rv-reviews__summary svg");
     const ctaWrap = section.querySelector<HTMLElement>(".rv-reviews__cta-wrap");
     const tracks = Array.from(
       section.querySelectorAll<HTMLElement>(".rv-reviews__track")
@@ -237,11 +213,16 @@ export function GoogleReviewsSection() {
       if (allChars.length > 0) {
         gsap.set(allChars, { opacity: 0, y: 18, filter: "blur(10px)" });
       }
+      gsap.set(summaryStars, { scale: 0, transformOrigin: "50% 50%" });
       if (ctaWrap) {
         gsap.set(ctaWrap, { opacity: 0, y: 14, filter: "blur(6px)" });
       }
 
-      const revealTl = gsap.timeline({ paused: true });
+      // No fim, o título volta a ser texto corrido
+      const revealTl = gsap.timeline({
+        paused: true,
+        onComplete: () => splits.forEach((split) => split.revert()),
+      });
       if (eyebrow) {
         revealTl.to(
           eyebrow,
@@ -285,12 +266,20 @@ export function GoogleReviewsSection() {
           0.62
         );
       }
+      revealTl.to(
+        summaryStars,
+        { scale: 1, duration: 0.5, stagger: 0.07, ease: "back.out(2.4)" },
+        0.74
+      );
 
       const trigger = ScrollTrigger.create({
-        trigger: section,
-        start: "top 78%",
+        trigger: section.querySelector(".rv-reviews__center") ?? section,
+        start: "top 82%",
         once: true,
-        onEnter: () => revealTl.play(),
+        onEnter: () => {
+          blurEls.forEach((el, idx) => restoreKerning(el, splits[idx].chars));
+          revealTl.play();
+        },
       });
 
       if (trigger.progress > 0) {
@@ -355,18 +344,13 @@ export function GoogleReviewsSection() {
       ref={sectionRef}
       id="reviews"
       className="rv-reviews section nav--dark"
-      aria-label="Google Reviews — Riviera Beauty Sydney"
+      aria-label="Google Reviews: Riviera Beauty Sydney"
     >
-      {/* Bloco central fixo */}
+      {/* Fundo da Riviera: título, nota e botão */}
       <div className="rv-reviews__center">
         <p className="rv-reviews__eyebrow">
-          <span className="rv-reviews__google-badge">
-            <GoogleGIcon size={14} />
-            <span>
-              {summaryRating} ★ · {summaryCount}
-            </span>
-          </span>
-          <span>{GOOGLE_REVIEWS_SUMMARY.eyebrow}</span>
+          {GOOGLE_REVIEWS_SUMMARY.eyebrow[0]} <GoogleWordmark className="rv-reviews__wordmark" />{" "}
+          {GOOGLE_REVIEWS_SUMMARY.eyebrow[1]}
         </p>
 
         <h2 className="rv-reviews__heading">
@@ -381,20 +365,27 @@ export function GoogleReviewsSection() {
         </h2>
 
         <div className="rv-reviews__cta-wrap">
+          <p className="rv-reviews__summary">
+            <span className="rv-reviews__score" aria-hidden="true">
+              {summaryRating}
+            </span>
+            <GoogleStars rating={Number(summaryRating)} size={17} />
+            <span className="rv-reviews__count">{summaryCount} reviews</span>
+          </p>
+
           <a
             href={googleUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="rv-reviews__cta"
+            className="rv-services-stage__btn rv-services-stage__btn--primary"
           >
-            <GoogleGIcon size={14} />
-            <span>Read all {summaryCount} reviews on Google</span>
-            <ArrowUpRight size={13} aria-hidden="true" />
+            <span>Read all reviews on Google</span>
+            <ArrowRight size={15} aria-hidden="true" />
           </a>
         </div>
       </div>
 
-      {/* Camada de cards no visual oficial do Google em loop vertical contínuo */}
+      {/* Cards do Google por cima, subindo espalhados em loop contínuo */}
       <div className="rv-reviews__marquee">
         <div className="rv-reviews__track">
           {reviews.map((item) => (
