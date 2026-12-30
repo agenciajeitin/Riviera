@@ -10,6 +10,7 @@ import { destroyLenis, initLenis, scrollToSection } from "@/lib/scroll/lenis";
 import { RivieraLogoSvg } from "./ui/RivieraLogoSvg";
 import { GlassScrollbar } from "./ui/GlassScrollbar";
 import { ServicesConsultationSection } from "./sections/ServicesConsultationSection";
+import { ProfessionalsSection } from "./sections/ProfessionalsSection";
 
 const NAV_LINKS = [
   { label: "Home", href: "#home" },
@@ -1057,6 +1058,9 @@ export function HomeHeroClient() {
 
       {/* ─── SESSÃO 3: CONSULTA STEP-BY-STEP DE SERVIÇOS + FRESHA DEEP-LINK ─── */}
       <ServicesConsultationSection />
+
+      {/* ─── SESSÃO 4: NOSSAS PROFISSIONAIS (CLINGR LEFT-SHIFT + CARDS) ─── */}
+      <ProfessionalsSection />
 
       {/* Barra de rolagem customizada — apenas pill branca em efeito glass */}
       <GlassScrollbar />

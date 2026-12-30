@@ -1,0 +1,919 @@
+/* ============================================================
+   PROFESSIONALS SECTION (.rv-team-*) — Riviera Beauty
+   Foto das profissionais 100% FULL SCREEN no Frame 1 (estilo
+   Welcome Riviera) + pan suave para a esquerda no scroll,
+   reduzindo o título e abrindo espaço para a pilha de cards
+   das especialistas à direita (com margem abaixo do navbar).
+   100% isolado com prefixo .rv-team-* (zero colisão com home.css).
+   ============================================================ */
+
+.rv-team {
+  --rv-team-nav-safe: clamp(96px, 10.8vh, 120px);
+  --rv-team-bottom-safe: clamp(24px, 3vh, 38px);
+  --rv-team-right-gutter: clamp(24px, 3vw, 48px);
+  --rv-team-card-w: clamp(400px, 36vw, 540px);
+
+  position: relative;
+  z-index: 6;
+  width: 100%;
+  height: 360vh;
+  height: 360svh;
+  color: #fff7f0;
+  background-color: #262016;
+  overflow: clip;
+}
+
+.rv-team__stage {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: #262016;
+}
+
+/* ============ FOTO FULL SCREEN DAS PROFISSIONAIS (CAMADA BASE COM PAN LATERAL) ============ */
+.rv-team__media {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Largura com folga (142vw centralizado em -21vw) para pan suave para a esquerda mantendo 100% full screen e as cabeças abaixo do título */
+.rv-team__photo-pan {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -21vw;
+  width: 142vw;
+  transform-origin: 48% 20%;
+  will-change: transform;
+}
+
+.rv-team__photo {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  /* Topo preservado (0%) para manter os 3 rostos sempre abaixo do título e 100% nítidos */
+  object-position: 50% 0%;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Scrim editorial quente sobre a foto full screen: garante leitura nítida do título metálico no topo e das pílulas na base */
+.rv-team__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(24, 18, 12, 0.84) 0%,
+      rgba(24, 18, 12, 0.56) 18%,
+      rgba(24, 18, 12, 0.08) 38%,
+      rgba(24, 18, 12, 0.06) 66%,
+      rgba(20, 15, 10, 0.72) 100%
+    ),
+    radial-gradient(
+      ellipse 72% 65% at 50% 60%,
+      rgba(24, 18, 12, 0) 0%,
+      rgba(20, 15, 10, 0.34) 100%
+    );
+}
+
+/* Escurecimento sutil no lado direito quando o card entra para dar profundidade cinematográfica */
+.rv-team__scrim-split {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity;
+  background: linear-gradient(
+    90deg,
+    rgba(24, 18, 12, 0.24) 0%,
+    rgba(24, 18, 12, 0.1) 42%,
+    rgba(22, 17, 11, 0.54) 68%,
+    rgba(22, 17, 11, 0.72) 100%
+  );
+}
+
+/* Arcos geométricos finos sutis por cima do scrim (mesma assinatura do Welcome Riviera) */
+.rv-team__arcs {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* ============ CAMADA DA FRENTE: RECORTE DAS 3 ESPECIALISTAS POR CIMA DO TÍTULO ============ */
+.rv-team__media--front {
+  z-index: 6;
+}
+
+/*
+  A máscara usa o próprio recorte (mesmo cover e posição da foto), então o
+  escurecimento copiado aqui dentro só aparece sobre as especialistas e o
+  recorte fica com a mesma luz da foto de fundo.
+*/
+.rv-team__photo-pan--front {
+  -webkit-mask-image: url("/img/team/professionals-group-cutout.png");
+  mask-image: url("/img/team/professionals-group-cutout.png");
+  -webkit-mask-size: cover;
+  mask-size: cover;
+  -webkit-mask-position: 50% 0%;
+  mask-position: 50% 0%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* Fica alinhada com a tela (o GSAP anula o pan lateral) */
+.rv-team__front-shade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 21vw;
+  width: 100vw;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* ============ BLOCO EDITORIAL DO TÍTULO (LIMPO, SEM PÍLULA — ACIMA DOS 3 ROSTOS) ============ */
+.rv-team__header {
+  position: absolute;
+  top: clamp(120px, 17.5vh, 190px);
+  left: 50%;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  transform: translate3d(-50%, 0, 0);
+  transform-origin: center top;
+  will-change: transform, filter, opacity;
+  pointer-events: none;
+}
+
+.rv-team__title {
+  margin: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.24em;
+  text-align: center;
+  font-family: "Albra Sans", Arial, sans-serif;
+  font-weight: 300;
+  font-size: clamp(52px, 8.2vw, 148px);
+  line-height: 0.96;
+  letter-spacing: -0.03em;
+  filter: drop-shadow(0 10px 28px rgba(18, 13, 8, 0.55));
+}
+
+.rv-team__title-line {
+  display: block;
+  white-space: nowrap;
+  padding-top: 0.04em;
+  margin-top: -0.04em;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+  background: linear-gradient(
+    132deg,
+    #fffaf0 0%,
+    #e2cda8 46%,
+    #fff4de 76%,
+    #c6b08a 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Título final na base da coluna esquerda, na frente da foto */
+.rv-team__title-front {
+  position: absolute;
+  left: 50%;
+  bottom: var(--rv-team-bottom-safe);
+  z-index: 7;
+  /* Fora da tela até o GSAP assumir */
+  transform: translate3d(-50%, 200%, 0);
+  will-change: transform;
+  pointer-events: none;
+}
+
+.rv-team__title-front .rv-team__title {
+  font-size: clamp(44px, 4.6vw, 88px);
+}
+
+/* Dica discreta no Frame 1 (some assim que o scroll desloca para a esquerda) */
+.rv-team__scroll-hint {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(24px, 3.2vh, 38px);
+  z-index: 6;
+  transform: translate3d(-50%, 0, 0);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 247, 240, 0.22);
+  background: rgba(24, 18, 12, 0.44);
+  color: rgba(255, 247, 240, 0.9);
+  font-family: var(--font-montserrat), "Montserrat", Arial, sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+
+/* ============ COLUNA DIREITA — STACK DE CARDS DAS ESPECIALISTAS (RESPEITANDO O NAVBAR) ============ */
+.rv-team__cards-col {
+  position: absolute;
+  top: var(--rv-team-nav-safe);
+  bottom: var(--rv-team-bottom-safe);
+  right: var(--rv-team-right-gutter);
+  width: var(--rv-team-card-w);
+  z-index: 8;
+  pointer-events: none;
+}
+
+.rv-team__card-slot {
+  position: absolute;
+  inset: 0;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.rv-team__card-slot.is-interactive {
+  pointer-events: auto;
+}
+
+/* ============ CARD DA ESPECIALISTA (LAYOUT EXATO DO PRINT 2 — HERO INSET + 3 LINHAS + 2 CARDS + 2 BOLINHAS) ============ */
+.rv-team-card {
+  width: 100%;
+  height: 100%;
+  --rv-team-card-pad: clamp(14px, 1.35vw, 20px);
+  padding: var(--rv-team-card-pad);
+  border-radius: clamp(26px, 2.4vw, 38px);
+  background-color: #ffffff;
+  color: #382718;
+  box-shadow:
+    0 30px 76px rgba(10, 7, 3, 0.44),
+    0 2px 10px rgba(10, 7, 3, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 1.8vh, 22px);
+  overflow: hidden;
+}
+
+/* 1. Grande banner de foto arredondado emoldurado pelo branco (ocupa ~48% do card — Print 2) */
+.rv-team-card__hero {
+  position: relative;
+  flex: 1 1 48%;
+  min-height: clamp(210px, 34vh, 360px);
+  width: 100%;
+  border-radius: clamp(20px, 1.9vw, 30px);
+  overflow: hidden;
+  background-color: #7b6a57;
+}
+
+/* Retrato 2:3 posicionado à direita com fusão lateral suave no fundo de estúdio correspondente */
+.rv-team-card__hero-portrait {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 60%;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.52) 12%,
+    #000000 28%,
+    #000000 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.52) 12%,
+    #000000 28%,
+    #000000 100%
+  );
+}
+
+.rv-team-card__hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  user-select: none;
+  pointer-events: none;
+}
+
+.rv-team-card__hero-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(26, 20, 14, 0.44) 0%,
+      rgba(26, 20, 14, 0.2) 44%,
+      rgba(26, 20, 14, 0) 68%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(24, 18, 12, 0) 42%,
+      rgba(22, 16, 10, 0.62) 100%
+    );
+}
+
+.rv-team-card__hero-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: clamp(18px, 2vw, 28px) clamp(20px, 2.2vw, 30px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+}
+
+.rv-team-card__identity {
+  min-width: 0;
+  max-width: 58%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.rv-team-card__name {
+  margin: 0;
+  color: #ffffff;
+  font-family: "Albra Sans", Arial, sans-serif;
+  font-weight: 400;
+  font-size: clamp(26px, 2.4vw, 40px);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  text-shadow: 0 6px 22px rgba(16, 11, 6, 0.34);
+}
+
+.rv-team-card__role {
+  margin: 4px 0 0;
+  color: rgba(255, 250, 245, 0.92);
+  font-family: var(--font-montserrat), "Montserrat", Arial, sans-serif;
+  font-weight: 400;
+  font-size: clamp(12.5px, 0.92vw, 14.5px);
+  line-height: 1.32;
+}
+
+.rv-team-card__actions {
+  margin-top: clamp(12px, 1.5vh, 18px);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rv-team-card__book-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 250, 245, 0.36);
+  background: rgba(255, 250, 245, 0.94);
+  color: #382718;
+  font-family: var(--font-montserrat), "Montserrat", Arial, sans-serif;
+  font-size: clamp(11.5px, 0.8vw, 12.5px);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(18, 12, 7, 0.22);
+  transition: transform 0.25s ease, background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.rv-team-card__book-btn:hover {
+  background-color: #382718;
+  border-color: #382718;
+  color: #fff7f0;
+  transform: translateY(-1px);
+}
+
+.rv-team-card__icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 250, 245, 0.34);
+  background: rgba(255, 250, 245, 0.16);
+  color: #fffaf5;
+  text-decoration: none;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition: transform 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+}
+
+.rv-team-card__icon-btn:hover {
+  background-color: #ffffff;
+  color: #382718;
+  transform: translateY(-1px);
+}
+
+/* 2. Frase de destaque + etiquetas */
+.rv-team-card__about {
+  flex: 0 0 auto;
+  padding: clamp(2px, 0.5vh, 6px) clamp(8px, 0.9vw, 14px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 1.7vh, 18px);
+}
+
+.rv-team-card__headline {
+  margin: 0;
+  color: #382718;
+  font-family: "Albra Sans", Arial, sans-serif;
+  font-size: clamp(23px, 1.95vw, 31px);
+  font-weight: 300;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.rv-team-card__tags {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rv-team-card__tag {
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: #f6ebe2;
+  color: #7d5c49;
+  font-family: var(--font-montserrat), "Montserrat", Arial, sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* 3. Base do card — carrossel horizontal de comentários do Fresha */
+.rv-team-card__reviews {
+  flex: 0 0 auto;
+  padding: 0 clamp(2px, 0.3vw, 4px) 2px;
+}
+
+.rv-team-card__reviews-stage {
+  /* A faixa vai até a borda do card: anula o padding do card + o da faixa */
+  --rv-team-bleed: calc(var(--rv-team-card-pad) + clamp(2px, 0.3vw, 4px));
+  --rv-team-peek-w: calc(clamp(44px, 3.8vw, 56px) + var(--rv-team-bleed));
+  margin: 0 calc(-1 * var(--rv-team-bleed));
+  --rv-team-review-gap: clamp(8px, 0.8vw, 10px);
+  position: relative;
+}
+
+.rv-team-card__reviews-viewport {
+  position: relative;
+  overflow: hidden;
+  /* Respiro vertical para o blur das pontas não ser cortado */
+  padding: 12px 0;
+  margin: -12px 0;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.rv-team-card__reviews-viewport:active {
+  cursor: grabbing;
+}
+
+/*
+  Carrossel infinito: o comentário ativo fica sempre no meio,
+  com a ponta do anterior à esquerda e a do próximo à direita.
+*/
+.rv-team-card__reviews-viewport,
+.rv-team-card__reviews-track {
+  --rv-team-slide-w: calc(100% - 2 * (var(--rv-team-peek-w) + var(--rv-team-review-gap)));
+}
+
+.rv-team-card__reviews-track {
+  display: flex;
+  gap: var(--rv-team-review-gap);
+  width: 100%;
+  transform: translateX(
+    calc(
+      var(--rv-team-peek-w) + var(--rv-team-review-gap) -
+        var(--rv-team-review-i, 0) * (var(--rv-team-slide-w) + var(--rv-team-review-gap))
+    )
+  );
+  transition: transform 0.75s cubic-bezier(0.65, 0, 0.2, 1);
+  will-change: transform;
+}
+
+/* Salto silencioso entre as cópias: sem nenhuma transição */
+.rv-team-card__reviews-track.is-jumping,
+.rv-team-card__reviews-track.is-jumping .rv-team-card__review-slide {
+  transition: none;
+}
+
+.rv-team-card__review-slide {
+  position: relative;
+  flex: 0 0 var(--rv-team-slide-w);
+  min-width: 0;
+  border-radius: clamp(16px, 1.3vw, 20px);
+  padding: clamp(11px, 1.05vw, 14px) clamp(14px, 1.3vw, 18px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: hidden;
+  color: #fffaf5;
+  background: linear-gradient(145deg, rgba(190, 156, 138, 0.8) 0%, rgba(175, 141, 123, 0.7) 100%);
+  filter: blur(3px);
+  opacity: 0.8;
+  cursor: pointer;
+  transition:
+    filter 0.6s ease,
+    opacity 0.6s ease,
+    background 0.6s ease,
+    transform 0.75s cubic-bezier(0.65, 0, 0.2, 1);
+  transform: scale(0.96);
+}
+
+.rv-team-card__review-slide.is-active {
+  background: linear-gradient(145deg, #be9c8a 0%, #b18f7d 100%);
+  filter: none;
+  opacity: 1;
+  cursor: inherit;
+  transform: scale(1);
+}
+
+.rv-team-card__review-slide > * {
+  user-select: none;
+}
+
+.rv-team-review-progress {
+  position: absolute;
+  left: calc(var(--rv-team-peek-w) + var(--rv-team-review-gap) + 18px);
+  bottom: 17px;
+  height: 2px;
+  width: calc(var(--rv-team-slide-w) - 36px);
+  border-radius: 2px;
+  background: rgba(255, 244, 222, 0.75);
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: rv-team-review-progress var(--rv-team-review-ms, 6000ms) linear 0.6s forwards;
+  pointer-events: none;
+}
+
+.rv-team-card__reviews-stage.is-paused .rv-team-review-progress {
+  animation-play-state: paused;
+}
+
+@keyframes rv-team-review-progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rv-team-card__reviews-track,
+  .rv-team-card__review-slide {
+    transition: none;
+  }
+
+  .rv-team-review-progress {
+    display: none;
+  }
+}
+
+/* Conteúdo no formato do comentário do Fresha */
+.rv-team-review__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.rv-team-review__avatar {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: rgba(255, 250, 245, 0.22);
+  border: 1px solid rgba(255, 250, 245, 0.4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-montserrat), "Montserrat", Arial, sans-serif;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.rv-team-review__who {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rv-team-review__author {
+  font-family: var(--font-montserrat), "Montserrat", Arial, sans-serif;
+  font-size: clamp(11.5px, 0.8vw, 12.5px);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rv-team-review__stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: #fff4de;
+}
+
+/* Máximo de 2 linhas por comentário */
+.rv-team-review__quote {
+  margin: 0;
+  font-family: var(--font-montserrat), "Montserrat", Arial, sans-serif;
+  font-size: clamp(11px, 0.78vw, 12.5px);
+  font-weight: 400;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.rv-team-review__meta {
+  margin: 0;
+  color: rgba(255, 250, 245, 0.74);
+  font-family: var(--font-montserrat), "Montserrat", Arial, sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Duas bolinhas empilhadas na borda direita do carrossel (Print 2) */
+.rv-team-card__review-controls {
+  position: absolute;
+  right: calc(var(--rv-team-peek-w) / 2 - 18px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rv-team-card__review-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 39, 24, 0.08);
+  background-color: #dcdad7;
+  color: #382718;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(24, 15, 9, 0.18);
+  transition: transform 0.22s ease, background-color 0.22s ease, color 0.22s ease;
+}
+
+.rv-team-card__review-circle:hover {
+  background-color: #382718;
+  color: #fff7f0;
+  transform: scale(1.06);
+}
+
+.rv-team-card__book-btn:focus-visible,
+.rv-team-card__icon-btn:focus-visible,
+.rv-team-card__review-circle:focus-visible {
+  outline: 2px solid #382718;
+  outline-offset: 2px;
+}
+
+/* ============ TABLET & MOBILE (<= 991px) — FOTO FULL-BLEED NO TOPO + CARDS ABAIXO ============ */
+@media screen and (max-width: 991px) {
+  .rv-team {
+    height: auto;
+    background-color: #2b2419;
+  }
+
+  .rv-team__stage {
+    position: relative;
+    height: auto;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background-color: #2b2419;
+  }
+
+  .rv-team__media {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: 76svh;
+    min-height: 480px;
+    max-height: 680px;
+  }
+
+  .rv-team__photo-pan {
+    position: absolute;
+    inset: 0;
+    left: 0;
+    width: 100%;
+  }
+
+  .rv-team__photo {
+    object-position: 48% 0%;
+  }
+
+  .rv-team__media--front {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+  }
+
+  .rv-team__photo-pan--front {
+    -webkit-mask-position: 48% 0%;
+    mask-position: 48% 0%;
+  }
+
+  .rv-team__front-shade {
+    left: 0;
+    width: 100%;
+  }
+
+  .rv-team__scrim {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 76svh;
+    min-height: 480px;
+    max-height: 680px;
+  }
+
+  .rv-team__scrim-split,
+  .rv-team__arcs,
+  .rv-team__title-front,
+  .rv-team__scroll-hint {
+    display: none;
+  }
+
+  .rv-team__header {
+    position: absolute;
+    top: clamp(82px, 10vh, 104px);
+    left: 50%;
+    transform: translate3d(-50%, 0, 0);
+    width: calc(100% - 32px);
+  }
+
+  .rv-team__title {
+    font-size: clamp(28px, 8vw, 52px);
+  }
+
+  .rv-team__cards-col {
+    position: relative;
+    top: auto;
+    bottom: auto;
+    right: auto;
+    width: 100%;
+    max-width: 680px;
+    padding: 0 clamp(16px, 4vw, 32px) clamp(56px, 8vh, 88px);
+    margin-top: -42px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    pointer-events: auto;
+  }
+
+  .rv-team__card-slot {
+    position: relative;
+    inset: auto;
+    pointer-events: auto;
+  }
+
+  .rv-team-card {
+    height: auto;
+  }
+
+  .rv-team-card__hero {
+    flex: none;
+    height: clamp(240px, 48vw, 340px);
+    min-height: 0;
+  }
+}
+
+@media screen and (max-width: 540px) {
+  .rv-team-card__hero {
+    height: 300px;
+  }
+
+  .rv-team-card__hero-portrait {
+    width: 100%;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .rv-team-card__identity {
+    max-width: 100%;
+  }
+
+
+  .rv-team-card__review-circle {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rv-team {
+    height: auto;
+  }
+
+  .rv-team__stage {
+    position: relative;
+    height: auto;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .rv-team__media {
+    position: relative;
+    width: 100%;
+    height: 75svh;
+  }
+
+  .rv-team__photo-pan {
+    left: 0;
+    width: 100%;
+  }
+
+  .rv-team__media--front {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+  }
+
+  .rv-team__front-shade {
+    left: 0;
+    width: 100%;
+  }
+
+  .rv-team__cards-col,
+  .rv-team__card-slot {
+    position: relative;
+    inset: auto;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .rv-team__cards-col {
+    width: 100%;
+    max-width: 700px;
+    padding: 32px 24px 72px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .rv-team__title-front,
+  .rv-team__scroll-hint {
+    display: none;
+  }
+}

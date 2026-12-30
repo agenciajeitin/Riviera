@@ -1,0 +1,710 @@
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import {
+  ArrowDown,
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  Instagram,
+  Star,
+} from "lucide-react";
+import {
+  RIVIERA_SPECIALISTS,
+  TEAM_GROUP_CUTOUT,
+  TEAM_GROUP_PHOTO,
+  TeamFreshaReview,
+  TeamSpecialist,
+} from "@/data/landing/rivieraTeam";
+import "@/styles/landing/professionals.css";
+
+interface FreshaReviewContentProps {
+  review: TeamFreshaReview;
+}
+
+/* Estrutura igual à do comentário no Fresha: avatar, nome + estrelas, texto (máx. 2 linhas), data · serviço */
+function FreshaReviewContent({ review }: FreshaReviewContentProps) {
+  const initials = review.author
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+
+  return (
+    <>
+      <div className="rv-team-review__head">
+        <span className="rv-team-review__avatar" aria-hidden="true">
+          {initials}
+        </span>
+        <div className="rv-team-review__who">
+          <span className="rv-team-review__author">{review.author}</span>
+          <span className="rv-team-review__stars" aria-label={`${review.rating} out of 5 stars`}>
+            {Array.from({ length: review.rating }).map((_, idx) => (
+              <Star key={idx} size={11} fill="currentColor" strokeWidth={0} aria-hidden="true" />
+            ))}
+          </span>
+        </div>
+      </div>
+      <p className="rv-team-review__quote">{review.quote}</p>
+      <p className="rv-team-review__meta">
+        {review.timeAgo} · {review.treatment}
+      </p>
+    </>
+  );
+}
+
+const REVIEW_AUTOPLAY_MS = 6000;
+const REVIEW_LOOP_COPIES = 5;
+const REVIEW_LOOP_MIDDLE = 2;
+
+interface SpecialistCardProps {
+  specialist: TeamSpecialist;
+}
+
+function SpecialistCard({ specialist }: SpecialistCardProps) {
+  const totalReviews = specialist.reviews.length;
+  // Carrossel infinito: a faixa repete os comentários em cópias e, ao terminar
+  // cada deslize, volta em silêncio para a cópia do meio (sem o usuário perceber).
+  const loopBase = totalReviews * REVIEW_LOOP_MIDDLE;
+  const [reviewPos, setReviewPos] = useState(loopBase);
+  const [reviewJumping, setReviewJumping] = useState(false);
+  const [reviewsPaused, setReviewsPaused] = useState(false);
+  const swipeStartX = useRef<number | null>(null);
+  const reviewIndex = ((reviewPos % totalReviews) + totalReviews) % totalReviews;
+  const loopedReviews = Array.from({ length: REVIEW_LOOP_COPIES }).flatMap((_, copy) =>
+    specialist.reviews.map((review) => ({ review, copy })),
+  );
+
+  const handlePrevReview = () => {
+    setReviewJumping(false);
+    setReviewPos((prev) => prev - 1);
+  };
+
+  const handleNextReview = () => {
+    setReviewJumping(false);
+    setReviewPos((prev) => prev + 1);
+  };
+
+  const handleTrackTransitionEnd = (event: React.TransitionEvent<HTMLDivElement>) => {
+    if (event.target !== event.currentTarget || event.propertyName !== "transform") return;
+    if (reviewPos >= loopBase && reviewPos < loopBase + totalReviews) return;
+    setReviewJumping(true);
+    setReviewPos(loopBase + reviewIndex);
+  };
+
+  // Depois do salto silencioso, reativa a transição no frame seguinte
+  useEffect(() => {
+    if (!reviewJumping) return;
+    const frame = window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => setReviewJumping(false));
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [reviewJumping]);
+
+  // Passagem automática dos comentários (reinicia a cada troca e pausa no hover/foco)
+  useEffect(() => {
+    if (reviewsPaused || totalReviews < 2) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setTimeout(() => {
+      setReviewJumping(false);
+      setReviewPos((prev) => prev + 1);
+    }, REVIEW_AUTOPLAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [reviewIndex, reviewsPaused, totalReviews]);
+
+  const handleSwipeStart = (event: React.PointerEvent<HTMLDivElement>) => {
+    swipeStartX.current = event.clientX;
+  };
+
+  const handleSwipeEnd = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (swipeStartX.current === null) return;
+    const deltaX = event.clientX - swipeStartX.current;
+    swipeStartX.current = null;
+    if (Math.abs(deltaX) < 40) return;
+    if (deltaX < 0) handleNextReview();
+    else handlePrevReview();
+  };
+
+  return (
+    <article className="rv-team-card" aria-label={specialist.name}>
+      {/* 1. Banner de foto grande arredondado dentro da moldura branca (Print 2) */}
+      <div
+        className="rv-team-card__hero"
+        style={{ backgroundColor: specialist.heroBg }}
+      >
+        <div className="rv-team-card__hero-portrait">
+          <img
+            src={specialist.photo}
+            alt={specialist.name}
+            className="rv-team-card__hero-img"
+            style={{ objectPosition: specialist.photoPosition ?? "50% 14%" }}
+          />
+        </div>
+        <div className="rv-team-card__hero-scrim" aria-hidden="true" />
+
+        <div className="rv-team-card__hero-overlay">
+          <div className="rv-team-card__identity">
+            <h3 className="rv-team-card__name">{specialist.name}</h3>
+            <p className="rv-team-card__role">{specialist.role}</p>
+
+            <div className="rv-team-card__actions">
+              <a
+                href={specialist.freshaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rv-team-card__book-btn"
+              >
+                <span>Book on Fresha</span>
+                <ArrowUpRight size={13} aria-hidden="true" />
+              </a>
+
+              <a
+                href={specialist.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rv-team-card__icon-btn"
+                aria-label={`Instagram de ${specialist.name}`}
+                title="Instagram"
+              >
+                <Instagram size={15} aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 2. Frase de destaque + etiquetas curtas */}
+      <div className="rv-team-card__about">
+        <p className="rv-team-card__headline">{specialist.headline}</p>
+        <ul className="rv-team-card__tags">
+          {specialist.tags.map((tag) => (
+            <li key={tag} className="rv-team-card__tag">
+              {tag}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* 3. Faixa inferior de comentários do Fresha (2 cards + 2 bolinhas empilhadas na direita — Print 2) */}
+      <div className="rv-team-card__reviews">
+        <div
+          className={`rv-team-card__reviews-stage${reviewsPaused ? " is-paused" : ""}`}
+          style={{ "--rv-team-review-ms": `${REVIEW_AUTOPLAY_MS}ms` } as React.CSSProperties}
+          onMouseEnter={() => setReviewsPaused(true)}
+          onMouseLeave={() => setReviewsPaused(false)}
+          onFocus={() => setReviewsPaused(true)}
+          onBlur={() => setReviewsPaused(false)}
+        >
+          {/* Faixa horizontal: ponta do anterior · comentário ativo · ponta do próximo */}
+          <div
+            className="rv-team-card__reviews-viewport"
+            onPointerDown={handleSwipeStart}
+            onPointerUp={handleSwipeEnd}
+            onPointerCancel={() => (swipeStartX.current = null)}
+          >
+            <div
+              className={`rv-team-card__reviews-track${reviewJumping ? " is-jumping" : ""}`}
+              style={{ "--rv-team-review-i": reviewPos } as React.CSSProperties}
+              onTransitionEnd={handleTrackTransitionEnd}
+            >
+              {loopedReviews.map(({ review, copy }, pos) => {
+                const isActive = pos === reviewPos;
+                return (
+                  <div
+                    key={`${review.id}-${copy}`}
+                    className={`rv-team-card__review-slide${isActive ? " is-active" : ""}`}
+                    aria-hidden={!isActive}
+                    onClick={
+                      isActive
+                        ? undefined
+                        : () => {
+                            setReviewJumping(false);
+                            setReviewPos(pos);
+                          }
+                    }
+                  >
+                    <FreshaReviewContent review={review} />
+                  </div>
+                );
+              })}
+            </div>
+            <span
+              key={`progress-${reviewIndex}`}
+              className="rv-team-review-progress"
+              aria-hidden="true"
+            />
+          </div>
+
+          {/* Duas bolinhas empilhadas na borda direita (exato controle do Print 2) */}
+          <div className="rv-team-card__review-controls">
+            <button
+              type="button"
+              className="rv-team-card__review-circle"
+              onClick={handlePrevReview}
+              aria-label={`Previous comment on Fresha for ${specialist.name}`}
+              title="Previous comment"
+            >
+              <ChevronLeft size={16} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="rv-team-card__review-circle"
+              onClick={handleNextReview}
+              aria-label={`Next comment on Fresha for ${specialist.name}`}
+              title="Next comment"
+            >
+              <ChevronRight size={16} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export function ProfessionalsSection() {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const headerRef = useRef<HTMLDivElement | null>(null);
+  const photoPanRef = useRef<HTMLDivElement | null>(null);
+  const scrimSplitRef = useRef<HTMLDivElement | null>(null);
+  const photoPanFrontRef = useRef<HTMLDivElement | null>(null);
+  const frontShadeRef = useRef<HTMLDivElement | null>(null);
+  const scrimSplitFrontRef = useRef<HTMLDivElement | null>(null);
+  const titleFrontRef = useRef<HTMLDivElement | null>(null);
+  const hintRef = useRef<HTMLDivElement | null>(null);
+  const arcsRef = useRef<SVGSVGElement | null>(null);
+  const cardSlotRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [cardsVisible, setCardsVisible] = useState(false);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const stage = stageRef.current;
+    const header = headerRef.current;
+    const photoPan = photoPanRef.current;
+    const scrimSplit = scrimSplitRef.current;
+    const photoPanFront = photoPanFrontRef.current;
+    const frontShade = frontShadeRef.current;
+    const scrimSplitFront = scrimSplitFrontRef.current;
+    // A camada recortada (na frente do título) acompanha exatamente a foto de fundo
+    const photoPans = [photoPan, photoPanFront].filter(Boolean) as HTMLElement[];
+    const scrimSplits = [scrimSplit, scrimSplitFront].filter(Boolean) as HTMLElement[];
+    const titleFront = titleFrontRef.current;
+    const hint = hintRef.current;
+    const arcs = arcsRef.current;
+
+    if (!section || !stage || !header || !photoPan) return;
+
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) {
+      setCardsVisible(true);
+      return;
+    }
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    const mm = gsap.matchMedia();
+
+    mm.add("(min-width: 992px)", () => {
+      const slots = cardSlotRefs.current.filter(
+        (el): el is HTMLDivElement => el !== null
+      );
+
+      // Calcula o pan exato da foto full-screen e do título para a coluna esquerda (sem encostar no card nem no navbar)
+      const computeLeftColumnTargets = () => {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const cardCol = stage.querySelector<HTMLElement>(".rv-team__cards-col");
+        const cardRect = cardCol?.getBoundingClientRect();
+        const cardLeft = cardRect ? cardRect.left : vw * 0.5;
+
+        const leftPadding = Math.max(28, Math.min(84, vw * 0.05));
+        const availableLeftW = Math.max(300, cardLeft - leftPadding - 24);
+        const leftCenterX = leftPadding + availableLeftW / 2;
+        const shiftX = leftCenterX - vw / 2;
+
+        // Foto full-screen (142vw centralizado em -21vw): pan de até -20vw mantém 100% da tela coberta sem borda vazia
+        const photoPanX = Math.max(-vw * 0.2, Math.min(-vw * 0.13, shiftX * 0.88));
+
+        // Título desce por trás das especialistas até sair pela base da tela
+        const headerExitY = vh - header.offsetTop + 40;
+
+        return {
+          shiftX,
+          photoPanX,
+          headerExitY,
+          offscreenY: vh + 64,
+        };
+      };
+
+      // Estado inicial explícito no GSAP
+      gsap.set(header, {
+        xPercent: -50,
+        x: 0,
+        y: 0,
+        scale: 1,
+        opacity: 1,
+        filter: "blur(0px)",
+      });
+      gsap.set(photoPans, { x: 0, y: 0, scale: 1.03 });
+      if (frontShade) {
+        gsap.set(frontShade, { x: 0 });
+      }
+      if (scrimSplits.length) {
+        gsap.set(scrimSplits, { opacity: 0 });
+      }
+      if (hint) {
+        gsap.set(hint, { xPercent: -50, y: 0, opacity: 1 });
+      }
+      if (titleFront) {
+        gsap.set(titleFront, {
+          xPercent: -50,
+          x: computeLeftColumnTargets().shiftX,
+          y: titleFront.offsetHeight + 80,
+        });
+      }
+
+      // Estado inicial dos cards: fora da tela embaixo
+      slots.forEach((slot, idx) => {
+        gsap.set(slot, {
+          y: window.innerHeight + 64,
+          scale: 1,
+          opacity: idx === 0 ? 1 : 0.98,
+        });
+      });
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: section,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 0.65,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            const p = self.progress;
+            setCardsVisible(p >= 0.24);
+            if (p >= 0.76) {
+              setActiveIndex(2);
+            } else if (p >= 0.5) {
+              setActiveIndex(1);
+            } else {
+              setActiveIndex(0);
+            }
+          },
+        },
+      });
+
+      // Pequeno respiro inicial no Frame 1 full screen — 0 -> 0.05
+      tl.to({}, { duration: 0.05 });
+
+      // Fase 1 (0.05 -> 0.36): Foto full-screen faz pan suave levando as meninas para a esquerda,
+      // título desce por trás delas, reaparece na frente subindo até a base, e Card 1 sobe pela direita respeitando o navbar
+      tl.to(
+        photoPans,
+        {
+          x: () => computeLeftColumnTargets().photoPanX,
+          y: 0,
+          scale: 1,
+          ease: "power2.inOut",
+          duration: 0.31,
+        },
+        0.05
+      );
+
+      // O escurecimento da camada da frente fica parado na tela (anula o pan)
+      if (frontShade) {
+        tl.to(
+          frontShade,
+          {
+            x: () => -computeLeftColumnTargets().photoPanX,
+            ease: "power2.inOut",
+            duration: 0.31,
+          },
+          0.05
+        );
+      }
+
+      tl.to(
+        header,
+        {
+          x: () => computeLeftColumnTargets().shiftX,
+          y: () => computeLeftColumnTargets().headerExitY,
+          ease: "power1.inOut",
+          duration: 0.2,
+        },
+        0.05
+      );
+
+      // Enquanto desce, o título desfoca e some aos poucos
+      tl.to(
+        header,
+        {
+          opacity: 0,
+          filter: "blur(18px)",
+          ease: "power1.in",
+          duration: 0.13,
+        },
+        0.07
+      );
+
+      if (scrimSplits.length) {
+        tl.to(
+          scrimSplits,
+          {
+            opacity: 1,
+            ease: "power2.out",
+            duration: 0.26,
+          },
+          0.08
+        );
+      }
+
+      if (arcs) {
+        tl.to(
+          arcs,
+          {
+            xPercent: -6,
+            scale: 1.04,
+            ease: "none",
+            duration: 0.95,
+          },
+          0.05
+        );
+      }
+
+      if (hint) {
+        tl.to(
+          hint,
+          {
+            opacity: 0,
+            y: 12,
+            ease: "power2.out",
+            duration: 0.12,
+          },
+          0.05
+        );
+      }
+
+      if (slots[0]) {
+        tl.fromTo(
+          slots[0],
+          { y: () => computeLeftColumnTargets().offscreenY },
+          {
+            y: 0,
+            ease: "power2.out",
+            duration: 0.3,
+          },
+          0.08
+        );
+      }
+
+      if (titleFront) {
+        tl.fromTo(
+          titleFront,
+          {
+            xPercent: -50,
+            x: () => computeLeftColumnTargets().shiftX,
+            y: () => titleFront.offsetHeight + 80,
+          },
+          {
+            xPercent: -50,
+            x: () => computeLeftColumnTargets().shiftX,
+            y: 0,
+            ease: "power3.out",
+            duration: 0.16,
+          },
+          0.24
+        );
+      }
+
+      // Fase 2 (0.42 -> 0.68): Card 2 sobe sobre o Card 1 (efeito pilha Clingr)
+      if (slots[0] && slots[1]) {
+        tl.to(
+          slots[0],
+          {
+            scale: 0.94,
+            y: -14,
+            opacity: 0.28,
+            ease: "power2.inOut",
+            duration: 0.24,
+          },
+          0.43
+        );
+
+        tl.fromTo(
+          slots[1],
+          { y: () => computeLeftColumnTargets().offscreenY },
+          {
+            y: 0,
+            ease: "power2.out",
+            duration: 0.25,
+          },
+          0.43
+        );
+      }
+
+      // Fase 3 (0.70 -> 0.94): Card 3 sobe sobre o Card 2
+      if (slots[1] && slots[2]) {
+        tl.to(
+          slots[1],
+          {
+            scale: 0.94,
+            y: -14,
+            opacity: 0.28,
+            ease: "power2.inOut",
+            duration: 0.24,
+          },
+          0.7
+        );
+
+        tl.fromTo(
+          slots[2],
+          { y: () => computeLeftColumnTargets().offscreenY },
+          {
+            y: 0,
+            ease: "power2.out",
+            duration: 0.24,
+          },
+          0.7
+        );
+      }
+
+      // Breve respiro no final com o 3º card em foco (0.94 -> 1.0)
+      tl.to({}, { duration: 0.06 });
+
+      return () => {
+        tl.kill();
+      };
+    });
+
+    // Recalcula alinhamentos após carregamento das fontes Albra / Montserrat
+    let cancelled = false;
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (!cancelled) ScrollTrigger.refresh();
+      });
+    }
+
+    return () => {
+      cancelled = true;
+      mm.revert();
+    };
+  }, []);
+
+  return (
+    <section
+      ref={sectionRef}
+      id="professionals"
+      className="rv-team section nav--light"
+      aria-label="Our Specialists"
+    >
+      <div ref={stageRef} className="rv-team__stage">
+        {/* Foto full screen das profissionais (100vw x 100svh) com pan suave para a esquerda no scroll */}
+        <div className="rv-team__media">
+          <div ref={photoPanRef} className="rv-team__photo-pan">
+            <img
+              src={TEAM_GROUP_PHOTO}
+              alt="Riviera Beauty Sydney team of Nanoplasty and hair smoothing specialists"
+              className="rv-team__photo"
+            />
+          </div>
+        </div>
+
+        {/* Scrims editoriais quentes para leitura impecável do título e profundidade com o card */}
+        <div className="rv-team__scrim" aria-hidden="true" />
+        <div ref={scrimSplitRef} className="rv-team__scrim-split" aria-hidden="true" />
+
+        {/* Arcos geométricos finos sutis (mesma linguagem do Welcome Riviera) */}
+        <svg
+          ref={arcsRef}
+          className="rv-team__arcs"
+          viewBox="0 0 1440 900"
+          fill="none"
+          preserveAspectRatio="xMidYMid slice"
+          aria-hidden="true"
+        >
+          <circle
+            cx="720"
+            cy="750"
+            r="580"
+            stroke="rgba(255, 247, 240, 0.12)"
+            strokeWidth="1"
+          />
+          <circle
+            cx="210"
+            cy="890"
+            r="460"
+            stroke="rgba(255, 247, 240, 0.08)"
+            strokeWidth="1"
+          />
+          <circle
+            cx="1240"
+            cy="890"
+            r="450"
+            stroke="rgba(255, 247, 240, 0.08)"
+            strokeWidth="1"
+          />
+        </svg>
+
+        {/* Cabeçalho limpo sem pílula (Print 1) → desce por trás das especialistas ao rolar */}
+        <div ref={headerRef} className="rv-team__header">
+          <h2 className="rv-team__title">
+            <span className="rv-team__title-line">Meet our</span>
+            <span className="rv-team__title-line">Specialists</span>
+          </h2>
+        </div>
+
+        {/* Recorte das 3 especialistas na frente do título (texto passa por trás delas) */}
+        <div className="rv-team__media rv-team__media--front" aria-hidden="true">
+          <div ref={photoPanFrontRef} className="rv-team__photo-pan rv-team__photo-pan--front">
+            <img src={TEAM_GROUP_CUTOUT} alt="" className="rv-team__photo" />
+            <div ref={frontShadeRef} className="rv-team__front-shade">
+              <div className="rv-team__scrim" />
+              <div ref={scrimSplitFrontRef} className="rv-team__scrim-split" />
+            </div>
+          </div>
+        </div>
+
+        {/* Dica discreta de scroll no Frame 1 */}
+        <div ref={hintRef} className="rv-team__scroll-hint" aria-hidden="true">
+          <ArrowDown size={12} />
+          <span>Scroll to meet the team</span>
+        </div>
+
+        {/* Mesmo título, agora na frente: sobe da base e para embaixo das especialistas */}
+        <div ref={titleFrontRef} className="rv-team__title-front" aria-hidden="true">
+          <div className="rv-team__title">
+            <span className="rv-team__title-line">Meet our</span>
+            <span className="rv-team__title-line">Specialists</span>
+          </div>
+        </div>
+
+        {/* Coluna direita com pilha de cards (com margem de segurança abaixo do navbar) */}
+        <div className="rv-team__cards-col">
+          {RIVIERA_SPECIALISTS.map((specialist, index) => (
+            <div
+              key={specialist.id}
+              ref={(el) => {
+                cardSlotRefs.current[index] = el;
+              }}
+              className={`rv-team__card-slot${
+                cardsVisible && activeIndex === index ? " is-interactive" : ""
+              }`}
+              style={{ zIndex: index + 1 }}
+            >
+              <SpecialistCard specialist={specialist} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
