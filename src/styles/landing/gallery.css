@@ -1,0 +1,208 @@
+/* ============================================================
+   GALLERY SECTION (.rv-gallery-*): Riviera Beauty
+   Palavra gigante + 5 colunas de fotos em alturas diferentes.
+   No scroll as colunas se cruzam e viram um mosaico; o botão
+   "View gallery" libera a navegação livre (GallerySection.tsx).
+   ============================================================ */
+
+.rv-gallery {
+  position: relative;
+  z-index: 6;
+  width: 100%;
+  height: 230vh;
+  height: 230svh;
+  color: #382718;
+  background-color: #fff7f0;
+}
+
+.rv-gallery__stage {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: #fff7f0;
+}
+
+.rv-gallery__stage[data-open] {
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.rv-gallery__stage[data-dragging] {
+  cursor: grabbing;
+}
+
+/* ============ PALAVRA + LEGENDA ============ */
+.rv-gallery__intro {
+  position: absolute;
+  z-index: 1;
+  top: clamp(92px, 12.5vh, 128px);
+  left: 10vw;
+  right: 11.5vw;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  pointer-events: none;
+}
+
+.rv-gallery__word {
+  margin: 0;
+  font-family: "Albra Sans", Arial, sans-serif;
+  font-size: min(23.5vw, 42vh);
+  font-weight: 400;
+  line-height: 0.86;
+  letter-spacing: -0.045em;
+  color: #382718;
+}
+
+.rv-gallery__caption {
+  width: 172px;
+  flex: none;
+  margin: 1.4vw 0 0;
+  font-family: var(--font-montserrat), "Montserrat", Arial, sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: #382718;
+}
+
+/* ============ COLUNAS (posições escritas pelo GallerySection.tsx) ============ */
+.rv-gallery__columns {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.rv-gallery__col {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--rv-gallery-col, 26vw);
+  height: 0;
+  will-change: transform;
+}
+
+.rv-gallery__tile {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background-color: #ebe3ce;
+  will-change: transform;
+}
+
+.rv-gallery__tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* ============ DEGRADÊ DA BASE (sobe no fim da rolagem, some ao abrir) ============ */
+.rv-gallery__veil {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 62%;
+  pointer-events: none;
+  transform: translate3d(0, 100%, 0);
+  will-change: transform, opacity;
+  background: linear-gradient(
+    to top,
+    #fff7f0 0%,
+    rgba(255, 247, 240, 0.97) 16%,
+    rgba(255, 247, 240, 0.84) 34%,
+    rgba(255, 247, 240, 0.55) 54%,
+    rgba(255, 247, 240, 0.24) 74%,
+    rgba(255, 247, 240, 0.07) 89%,
+    rgba(255, 247, 240, 0) 100%
+  );
+}
+
+/* ============ BOTÃO ABRIR / SAIR ============ */
+.rv-gallery__toggle {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: clamp(24px, 4.5vh, 44px);
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 168px;
+  height: 50px;
+  padding: 0 22px 0 24px;
+  border: 0;
+  border-radius: 999px;
+  font-family: var(--font-montserrat), "Montserrat", Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #fff7f0;
+  background-color: #382718;
+  box-shadow: 0 10px 30px rgba(36, 24, 14, 0.28);
+  cursor: pointer;
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease;
+}
+
+.rv-gallery__toggle:hover {
+  background-color: #405e38;
+}
+
+/* Com a galeria aberta o botão fica claro, para destacar sobre as fotos */
+.rv-gallery__stage[data-open] .rv-gallery__toggle {
+  color: #382718;
+  background-color: #fff7f0;
+}
+
+.rv-gallery__stage[data-open] .rv-gallery__toggle:hover {
+  background-color: #ebe3ce;
+}
+
+.rv-gallery__toggle:focus-visible {
+  outline: 2px solid #fff7f0;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 7px #382718;
+}
+
+/* Galeria aberta: navbar e barra de rolagem saem de cena */
+html.rv-gallery-open .home__top,
+html.rv-gallery-open .home__scrollbar {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  .rv-gallery__intro {
+    left: 20px;
+    right: 20px;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .rv-gallery__word {
+    font-size: 34vw;
+  }
+
+  .rv-gallery__caption {
+    order: -1;
+    width: 210px;
+    margin: 0;
+    font-size: 13px;
+  }
+}

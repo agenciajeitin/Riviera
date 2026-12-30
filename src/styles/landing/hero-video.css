@@ -1,0 +1,54 @@
+/* ============================================================
+   HERO — blur progressivo sobre o vídeo, de baixo para cima.
+   Leve: zera pouco acima do texto e deixa o resto do vídeo nítido.
+   ============================================================ */
+.rv-hero-blur,
+.rv-hero-blur span {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.rv-hero-blur {
+  z-index: 0;
+}
+
+.rv-hero-blur span:nth-child(1) {
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  -webkit-mask-image: linear-gradient(to top, #000 24%, transparent 52%);
+  mask-image: linear-gradient(to top, #000 24%, transparent 52%);
+}
+
+.rv-hero-blur span:nth-child(2) {
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  -webkit-mask-image: linear-gradient(to top, #000 4%, transparent 34%);
+  mask-image: linear-gradient(to top, #000 4%, transparent 34%);
+}
+
+/* ============ LAYOUT: texto + pílula de scroll na base esquerda | cards na base direita ============ */
+@media screen and (min-width: 768px) {
+  .home__hero {
+    --rv-hero-bottom: clamp(26px, 2.8vw, 44px);
+  }
+
+  /* Reserva o espaço da pílula (30px) + respiro abaixo do subtítulo */
+  .home__hero .home__mid {
+    justify-content: flex-end;
+    padding-bottom: calc(var(--rv-hero-bottom) + 30px + clamp(20px, 1.8vw, 28px));
+  }
+
+  /* Pílula e cards terminam na mesma linha */
+  .home__hero .home__bottom {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+  }
+
+  .home__hero .home__bottom > * {
+    pointer-events: auto;
+  }
+}

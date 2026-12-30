@@ -6,11 +6,15 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import SplitType from "split-type";
 import { ArrowDown, ArrowRight, Type } from "lucide-react";
+import { onPageReveal } from "@/lib/animations/preloaderReveal";
 import { destroyLenis, initLenis, scrollToSection } from "@/lib/scroll/lenis";
 import { RivieraLogoSvg } from "./ui/RivieraLogoSvg";
 import { GlassScrollbar } from "./ui/GlassScrollbar";
+import { HeroVideo } from "./ui/HeroVideo";
+import { Preloader } from "./ui/Preloader";
 import { ServicesConsultationSection } from "./sections/ServicesConsultationSection";
 import { ProfessionalsSection } from "./sections/ProfessionalsSection";
+import { GallerySection } from "./sections/GallerySection";
 
 const NAV_LINKS = [
   { label: "Home", href: "#home" },
@@ -18,9 +22,6 @@ const NAV_LINKS = [
   { label: "Services", href: "#services" },
   { label: "Contact", href: "#contact" },
 ];
-
-// Foto de fundo do hero (provisória até entrar o vídeo)
-const HERO_BG = "/img/hero-site.jpg";
 
 // Foto editorial da fundadora na Sessão 2 (única camada contínua do slot inline até o retrato centralizado)
 const ABOUT_FOUNDER_IMG = "/img/about-founder.jpg";
@@ -295,8 +296,12 @@ export function HomeHeroClient() {
       };
     };
 
+    // Entrada do Hero espera o preloader revelar a página
+    let stopWaitingReveal = () => {};
+
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({
+        paused: true,
         defaults: { ease: "power3.out", duration: 0.9 },
       });
 
@@ -304,6 +309,8 @@ export function HomeHeroClient() {
         .from(".home__title", { y: 28, opacity: 0, duration: 0.85 }, 0.14)
         .from(".home__subtitle", { y: 20, opacity: 0, duration: 0.75 }, 0.26)
         .from(".home__bottom", { y: 20, opacity: 0, duration: 0.8 }, 0.36);
+
+      stopWaitingReveal = onPageReveal(() => tl.play());
 
       // Revelação editorial da tipografia da Sessão 2 ao entrar na tela
       gsap.from(".home__intro-heading", {
@@ -844,6 +851,7 @@ export function HomeHeroClient() {
         portraitWrap.style.transform = "";
         portraitWrap.style.transformOrigin = "";
       }
+      stopWaitingReveal();
       ctx.revert();
     };
   }, []);
@@ -864,6 +872,8 @@ export function HomeHeroClient() {
 
   return (
     <div ref={pageRef} className="home__page">
+      <Preloader />
+
       {/* ─── TOPO FIXO: sempre pill glass (escala real no topo/subindo, reduzida descendo) ─── */}
       <header
         className={`home__top${navCompact ? " is-compact" : ""}${
@@ -944,7 +954,7 @@ export function HomeHeroClient() {
 
       {/* ─── SESSÃO 1: HERO ─── */}
       <section className="home__hero section nav--light" id="home">
-        <img src={HERO_BG} alt="" aria-hidden="true" className="home__bg" />
+        <HeroVideo />
         <div aria-hidden="true" className="home__overlay" />
 
         {/* MEIO: título display + subtítulo */}
@@ -1220,6 +1230,9 @@ export function HomeHeroClient() {
 
       {/* ─── SESSÃO 4: NOSSAS PROFISSIONAIS (CLINGR LEFT-SHIFT + CARDS) ─── */}
       <ProfessionalsSection />
+
+      {/* ─── SESSÃO 5: GALERIA (COLUNAS EM MOSAICO + MODO LIVRE) ─── */}
+      <GallerySection />
 
       {/* Barra de rolagem customizada — apenas pill branca em efeito glass */}
       <GlassScrollbar />
