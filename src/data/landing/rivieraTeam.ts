@@ -4,6 +4,7 @@
    especialidades, links e avaliações do Fresha diretamente aqui)
    ============================================================ */
 
+import { SALON } from "./rivieraFooter";
 import { FRESHA_ALL_SERVICES_URL } from "./rivieraServices";
 
 export interface TeamFreshaReview {
@@ -26,6 +27,7 @@ export interface TeamSpecialist {
   photoPosition?: string;
   heroBg: string;
   freshaUrl: string;
+  /** Perfil do salão até termos o de cada especialista */
   instagramUrl: string;
   freshaRating: string;
   /** Frase curta de destaque do card (ideal: até 50 caracteres) */
@@ -35,9 +37,9 @@ export interface TeamSpecialist {
   reviews: TeamFreshaReview[];
 }
 
-export const TEAM_GROUP_PHOTO = "/img/team/professionals-group.jpg";
+export const TEAM_GROUP_PHOTO = "/img/team/professionals-group.webp";
 /** Mesmo enquadramento da foto do grupo, só com as 3 especialistas (fundo transparente) */
-export const TEAM_GROUP_CUTOUT = "/img/team/professionals-group-cutout.png";
+export const TEAM_GROUP_CUTOUT = "/img/team/professionals-group-cutout.webp";
 
 export const RIVIERA_SPECIALISTS: TeamSpecialist[] = [
   {
@@ -50,7 +52,7 @@ export const RIVIERA_SPECIALISTS: TeamSpecialist[] = [
     photoPosition: "50% 14%",
     heroBg: "#5e5136",
     freshaUrl: FRESHA_ALL_SERVICES_URL,
-    instagramUrl: "https://www.instagram.com/",
+    instagramUrl: SALON.instagramUrl,
     freshaRating: "5.0",
     headline: "Organic nanoplasty, tailored to coastal humidity",
     tags: ["7+ years", "Custom diagnosis", "100% straight"],
@@ -94,7 +96,7 @@ export const RIVIERA_SPECIALISTS: TeamSpecialist[] = [
     photoPosition: "50% 12%",
     heroBg: "#7b6a57",
     freshaUrl: FRESHA_ALL_SERVICES_URL,
-    instagramUrl: "https://www.instagram.com/",
+    instagramUrl: SALON.instagramUrl,
     freshaRating: "5.0",
     headline: "Glass-like shine, with softness and natural movement",
     tags: ["Keratin", "Hair Botox", "Frizz control"],
@@ -138,7 +140,7 @@ export const RIVIERA_SPECIALISTS: TeamSpecialist[] = [
     photoPosition: "50% 10%",
     heroBg: "#82725e",
     freshaUrl: FRESHA_ALL_SERVICES_URL,
-    instagramUrl: "https://www.instagram.com/",
+    instagramUrl: SALON.instagramUrl,
     freshaRating: "5.0",
     headline: "Strength and mirror shine for sensitive hair",
     tags: ["Deep repair", "Marine protein", "Blonde-safe"],

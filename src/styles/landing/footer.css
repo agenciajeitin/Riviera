@@ -52,7 +52,7 @@
   background: linear-gradient(180deg, rgba(62, 45, 30, 0.42) 0%, rgba(62, 45, 30, 0.6) 100%);
 }
 
-/* Paradas em curva suave: o degradê não marca linha */
+/* Começa no branco do fim das avaliações; a curva suave não marca linha */
 .rv-footer__fade {
   position: absolute;
   inset: 0 0 auto;
@@ -60,13 +60,13 @@
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    #fff7f0 0%,
-    rgba(255, 247, 240, 0.97) 12%,
-    rgba(255, 247, 240, 0.86) 27%,
-    rgba(255, 247, 240, 0.62) 45%,
-    rgba(255, 247, 240, 0.34) 64%,
-    rgba(255, 247, 240, 0.12) 83%,
-    rgba(255, 247, 240, 0) 100%
+    #ffffff 0%,
+    rgba(255, 255, 255, 0.97) 12%,
+    rgba(255, 255, 255, 0.86) 27%,
+    rgba(255, 255, 255, 0.62) 45%,
+    rgba(255, 255, 255, 0.34) 64%,
+    rgba(255, 255, 255, 0.12) 83%,
+    rgba(255, 255, 255, 0) 100%
   );
 }
 
@@ -90,63 +90,20 @@
   color: #fff7f0;
 }
 
-/* Pill do site, na versão para fundo escuro, com a seta em círculo */
-.rv-footer__pill {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  display: inline-flex;
-  align-items: center;
-  gap: 16px;
-  height: 52px;
-  padding: 0 6px 0 24px;
-  border-radius: 999px;
-  font-size: 15px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  text-decoration: none;
+/* Visual vem do botão do site (.rv-services-stage__btn, em services.css).
+   Aqui só o tamanho e a cor bege, que contrasta com a foto escura. */
+.rv-footer__banner .rv-footer__cta {
+  width: auto;
+  height: 42px;
+  padding: 0 22px;
+  font-size: 14px;
+  border-color: #fff7f0;
   color: #382718;
   background-color: #fff7f0;
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.rv-footer__pill::before {
-  content: "";
-  position: absolute;
-  top: 100%;
-  left: 0;
-  z-index: -1;
-  width: 100%;
-  height: 100%;
-  background: #e2cda8;
-  transition: top 0.36s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.rv-footer__pill:hover {
-  transform: translateY(-2px);
-}
-
-.rv-footer__pill:hover::before {
-  top: 0;
-}
-
-.rv-footer__pill-icon {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  color: #fff7f0;
-  background-color: #382718;
-}
-
-.rv-footer__pill-icon svg {
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.rv-footer__pill:hover .rv-footer__pill-icon svg {
-  transform: translateX(3px);
+.rv-footer__banner .rv-footer__cta:hover {
+  border-color: #e2cda8;
 }
 
 /* ============ ASSINATURA + VISITA ============ */
@@ -293,31 +250,26 @@
 }
 
 .rv-footer__social {
-  display: grid;
-  width: fit-content;
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.rv-footer__social-pill {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  height: 46px;
-  padding: 0 20px 0 17px;
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 500;
-  white-space: nowrap;
-  text-decoration: none;
+.rv-footer__social-link {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 15px;
   color: #382718;
   background-color: #fff7f0;
   transition: background-color 0.25s ease;
 }
 
-.rv-footer__social-pill:hover {
+.rv-footer__social-link:hover {
   background-color: #e2cda8;
 }
 
@@ -403,9 +355,12 @@
   border-radius: 6px;
 }
 
-.rv-footer a.rv-footer__social-pill:focus-visible,
-.rv-footer a.rv-footer__pill:focus-visible {
+.rv-footer a.rv-footer__cta:focus-visible {
   border-radius: 999px;
+}
+
+.rv-footer a.rv-footer__social-link:focus-visible {
+  border-radius: 15px;
 }
 
 .rv-footer a.rv-footer__round:focus-visible {
@@ -415,7 +370,6 @@
 /* ============ MOVIMENTO ============ */
 @media (prefers-reduced-motion: no-preference) {
   .rv-footer__headline,
-  .rv-footer__pill,
   .rv-footer__col {
     opacity: 0;
     filter: blur(10px);
@@ -431,7 +385,6 @@
   .rv-footer__col:nth-child(3) { transition-delay: 0.16s; }
 
   .is-shown .rv-footer__headline,
-  .is-shown .rv-footer__pill,
   .is-shown .rv-footer__col {
     opacity: 1;
     filter: none;

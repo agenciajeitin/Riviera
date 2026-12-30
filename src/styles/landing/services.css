@@ -29,6 +29,20 @@
   box-shadow: 0 28px 80px rgba(14, 10, 5, 0.34);
 }
 
+/* Travadinha: a seção fica presa ao topo durante a sobra de altura do trilho.
+   Quando é mais alta que a tela (celular), prende pela base, depois de lida inteira */
+.rv-services-hold::after {
+  content: "";
+  display: block;
+  height: 45vh;
+  height: 45svh;
+}
+
+.rv-services-hold .rv-services {
+  position: sticky;
+  top: var(--srv-hold-top, 0px);
+}
+
 /* Degradê contínuo acima da seção para emendar perfeitamente o fundo #312b1e com o estúdio de About */
 .rv-services::before {
   content: "";
@@ -2362,7 +2376,7 @@
   object-position: bottom center;
   filter: drop-shadow(0 28px 56px rgba(56, 39, 24, 0.18));
   user-select: none;
-  will-change: transform, opacity, filter;
+  will-change: transform, opacity;
 }
 
 /* ============ PILHA DE CARDS NO CANTO INFERIOR DIREITO (GROUP BOOKING + GIFT CARD) ============ */

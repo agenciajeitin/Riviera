@@ -8,10 +8,22 @@ import {
   OPENING_HOURS,
   SALON,
   SALON_TIMEZONE,
+  SOCIAL_LINKS,
+  type SocialId,
 } from "@/data/landing/rivieraFooter";
 import { scrollToSection } from "@/lib/scroll/lenis";
+import { FreshaLogoSvg } from "../ui/FreshaLogoSvg";
 import { RivieraLogoSvg } from "../ui/RivieraLogoSvg";
+import { TikTokIcon, WhatsAppIcon } from "../ui/SocialIcons";
 import "@/styles/landing/footer.css";
+
+const SOCIAL_ICONS: Record<SocialId, React.ReactNode> = {
+  instagram: <Instagram size={19} aria-hidden="true" />,
+  facebook: <Facebook size={19} fill="currentColor" strokeWidth={0.75} aria-hidden="true" />,
+  tiktok: <TikTokIcon size={18} />,
+  fresha: <FreshaLogoSvg size={18} />,
+  whatsapp: <WhatsAppIcon size={19} />,
+};
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -127,20 +139,18 @@ export function FooterSection() {
         <div className="rv-footer__banner-copy rv-footer__reveal">
           <h2 className="rv-footer__headline">{FOOTER_BANNER.title}</h2>
           <a
-            className="rv-footer__pill"
+            className="rv-services-stage__btn rv-services-stage__btn--primary rv-footer__cta"
             href={FOOTER_BANNER.ctaHref}
             target="_blank"
             rel="noopener noreferrer"
           >
             {FOOTER_BANNER.ctaLabel}
-            <span className="rv-footer__pill-icon">
-              <ArrowRight size={16} aria-hidden="true" />
-            </span>
+            <ArrowRight size={14} aria-hidden="true" />
           </a>
         </div>
       </div>
 
-      {/* Degradê do creme: rola com a página e descobre a foto fixa */}
+      {/* Degradê do branco: rola com a página e descobre a foto fixa */}
       <div className="rv-footer__fade section nav--dark" aria-hidden="true" />
 
       <div id="contact" className="rv-footer__body section nav--light">
@@ -185,30 +195,20 @@ export function FooterSection() {
           <div className="rv-footer__col">
             <h3>Follow us</h3>
             <ul className="rv-footer__social">
-              <li>
-                <a
-                  className="rv-footer__social-pill"
-                  href={SALON.instagramUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Instagram: ${SALON.instagramHandle}`}
-                >
-                  <Instagram size={17} aria-hidden="true" />
-                  Instagram
-                </a>
-              </li>
-              <li>
-                <a
-                  className="rv-footer__social-pill"
-                  href={SALON.facebookUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Facebook: ${SALON.facebookHandle}`}
-                >
-                  <Facebook size={17} fill="currentColor" strokeWidth={0.75} aria-hidden="true" />
-                  Facebook
-                </a>
-              </li>
+              {SOCIAL_LINKS.map(({ id, label, href }) => (
+                <li key={id}>
+                  <a
+                    className="rv-footer__social-link"
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    title={label}
+                  >
+                    {SOCIAL_ICONS[id]}
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -241,7 +241,7 @@ export function FooterSection() {
         </div>
 
         <div className="rv-footer__legal">
-          <span>© {new Date().getFullYear()} Riviera Beauty. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} Riviera Beauty. All rights reserved. Developed by Thistak</span>
           <a
             href="#home"
             onClick={(event) => {

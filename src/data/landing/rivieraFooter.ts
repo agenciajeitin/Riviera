@@ -32,10 +32,18 @@ export const SALON = {
   phoneLabel: "+61 498 575 777",
   phoneHref: "tel:+61498575777",
   instagramUrl: "https://www.instagram.com/rivierabeautyaustralia/",
-  instagramHandle: "rivierabeautyaustralia",
-  facebookUrl: "https://www.facebook.com/rivierabeauty.au",
-  facebookHandle: "rivierabeauty.au",
 };
+
+export type SocialId = "instagram" | "facebook" | "tiktok" | "fresha" | "whatsapp";
+
+export const SOCIAL_LINKS: { id: SocialId; label: string; href: string }[] = [
+  { id: "instagram", label: "Instagram", href: SALON.instagramUrl },
+  { id: "facebook", label: "Facebook", href: "https://www.facebook.com/rivierabeauty.au" },
+  { id: "tiktok", label: "TikTok", href: "https://www.tiktok.com/@rivierabeautyaustralia" },
+  { id: "fresha", label: "Fresha", href: FRESHA_ALL_SERVICES_URL },
+  // Mesmo número do telefone do salão
+  { id: "whatsapp", label: "WhatsApp", href: "https://wa.me/61498575777" },
+];
 
 /** Conteúdo editável do banner: para trocar foto, texto ou botão, basta mudar aqui */
 export interface FooterBanner {
