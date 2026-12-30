@@ -587,18 +587,24 @@ export function ServiceConsultationWindow({
     const raw = searchQuery;
     if (!raw.trim()) return null;
     const trimmedStart = raw.replace(/^\s+/, "");
-    const qNorm = normalizeSearchText(trimmedStart);
+    const normalizePrefix = (v: string) =>
+      v
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
+    const qNorm = normalizePrefix(trimmedStart);
     if (!qNorm) return null;
 
     const match = ALL_AUTOCOMPLETE_CANDIDATES.find((candidate) => {
-      const cNorm = normalizeSearchText(candidate);
+      const cNorm = normalizePrefix(candidate);
       return cNorm.startsWith(qNorm) && cNorm.length > qNorm.length;
     });
 
     if (!match) return null;
+    const suffix = match.slice(qNorm.length);
     return {
-      fullText: trimmedStart + match.slice(trimmedStart.length),
-      suffix: match.slice(trimmedStart.length),
+      fullText: trimmedStart + suffix,
+      suffix,
     };
   }, [searchQuery]);
 
@@ -759,10 +765,14 @@ export function ServiceConsultationWindow({
   }, [answers, step]);
 
   const handleSelectGoal = (goalId: ConsultationGoalId) => {
+    const allowsFringeAndReturning = goalId === "straight" || goalId === "smooth";
+    setHoveredGoalIdx(null);
     setAnswers((prev) => ({
       ...prev,
       goal: goalId,
-      returningNanoplasty: goalId === "straight" ? prev.returningNanoplasty : false,
+      returningNanoplasty: allowsFringeAndReturning ? prev.returningNanoplasty : false,
+      length:
+        !allowsFringeAndReturning && prev.length === "fringe" ? null : prev.length,
     }));
     setStep(2);
   };
@@ -778,6 +788,7 @@ export function ServiceConsultationWindow({
   };
 
   const handleSelectLength = (lenId: HairLengthId) => {
+    setHoveredLength(null);
     setAnswers((prev) => ({ ...prev, length: lenId }));
     setStep(4);
   };
@@ -831,6 +842,9 @@ export function ServiceConsultationWindow({
     });
     setSelectedServiceIds([]);
     setSelectedVariants({});
+    setHoveredLength(null);
+    setHoveredGoalIdx(null);
+    setAfroMode("down");
     lastAutoPrimaryRef.current = null;
     setStep(1);
     setSearchQuery("");
@@ -1218,6 +1232,7 @@ export function ServiceConsultationWindow({
                           onMouseEnter={() => setHoveredLength(opt.id)}
                           onMouseLeave={() => setHoveredLength(null)}
                           onFocus={() => setHoveredLength(opt.id)}
+                          onBlur={() => setHoveredLength(null)}
                           onClick={() => handleSelectLength(opt.id)}
                           className={`rv-length-btn${
                             answers.length === opt.id ? " is-selected" : ""
@@ -1359,6 +1374,9 @@ export function ServiceConsultationWindow({
                     {answers.returningNanoplasty && (
                       <span className="rv-results-pill">Returning Client (&lt; 8 mo)</span>
                     )}
+                    {answers.restrictions.includes("want-addons") && (
+                      <span className="rv-results-pill">Add-ons Unlocked</span>
+                    )}
                   </div>
 
                   <button
@@ -1439,10 +1457,14 @@ export function ServiceConsultationWindow({
                         recommendation.primary.service.id
                       );
                       const primarySv = recommendation.primary.matchedVariant?.variantOfferItems;
-                      const bookHref =
-                        selectedServices.length > 0
-                          ? buildSelectedFreshaUrl(selectedServices, selectedVariants)
-                          : recommendation.primary.bookingUrl;
+                      const bookHref = primarySelected
+                        ? buildSelectedFreshaUrl(selectedServices, selectedVariants)
+                        : recommendation.primary.bookingUrl;
+                      const bookLabel = primarySelected
+                        ? selectedServices.length > 1
+                          ? `Book All ${selectedServices.length} on Fresha`
+                          : "Book on Fresha"
+                        : "Book this treatment on Fresha";
 
                       return (
                         <div className="rv-best-card__cta-row">
@@ -1479,11 +1501,7 @@ export function ServiceConsultationWindow({
                               className="rv-fresha-cta"
                             >
                               <FreshaLogoSvg size={12} />
-                              <span>
-                                {selectedServices.length > 1
-                                  ? `Book All ${selectedServices.length} on Fresha`
-                                  : "Book on Fresha"}
-                              </span>
+                              <span>{bookLabel}</span>
                               <ArrowRight size={13} aria-hidden="true" />
                             </a>
                           </div>

@@ -730,8 +730,8 @@
   position: relative;
   z-index: 5;
   width: 100%;
-  height: 245vh;
-  height: 245svh;
+  height: calc(130vh + 980px);
+  height: clamp(235svh, calc(130svh + 980px), 275svh);
   background-color: #ffffff;
   color: #382718;
   border-top-left-radius: var(--intro-radius);
@@ -1094,6 +1094,79 @@
   text-align: center;
 }
 
+/* ============ BARRINHA DE CARREGAMENTO DA SESSÃO SOBRE (CANTO INFERIOR ESQUERDO) ============ */
+.home__about-progress-enter {
+  position: absolute;
+  left: var(--home-px);
+  bottom: clamp(24px, 3.2vh, 42px);
+  z-index: 6;
+  pointer-events: none;
+  will-change: transform, opacity, filter;
+}
+
+.home__about-progress {
+  width: clamp(160px, 14.5vw, 216px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  will-change: transform, opacity, filter;
+}
+
+.home__about-progress-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-montserrat), "Montserrat", Arial, sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.home__about-progress-labels {
+  position: relative;
+  display: grid;
+  align-items: center;
+}
+
+.home__about-progress-label {
+  grid-area: 1 / 1;
+  color: rgba(255, 247, 240, 0.86);
+  white-space: nowrap;
+  will-change: opacity, filter;
+}
+
+.home__about-progress-label--2 {
+  opacity: 0;
+}
+
+.home__about-progress-cue {
+  color: rgba(226, 205, 168, 0.62);
+  white-space: nowrap;
+}
+
+.home__about-progress-track {
+  position: relative;
+  width: 100%;
+  height: 2.5px;
+  border-radius: 999px;
+  background: rgba(255, 247, 240, 0.18);
+  overflow: hidden;
+}
+
+.home__about-progress-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #d7bc8e 0%, #fff4de 100%);
+  box-shadow: 0 0 12px rgba(226, 205, 168, 0.45);
+  will-change: transform;
+}
+
 /* ============ BARRA DE ROLAGEM CUSTOMIZADA (APENAS PILL GLASS BRANCA) ============ */
 .home__scrollbar {
   position: fixed;
@@ -1429,12 +1502,62 @@
 @media (prefers-reduced-motion: reduce) {
   .home__intro {
     height: auto;
+    overflow: visible;
   }
 
   .home__intro-stage {
     position: relative;
     height: auto;
-    min-height: 100svh;
+    min-height: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    overflow: visible;
+  }
+
+  .home__intro-copy {
+    padding: clamp(72px, 10vh, 120px) var(--home-px);
+  }
+
+  .home__intro-expand-layer {
+    position: relative;
+    inset: auto;
+    opacity: 1;
+    pointer-events: auto;
+    clip-path: none;
+    overflow: hidden;
+  }
+
+  .home__about-h-viewport {
+    height: auto;
+    overflow: visible;
+  }
+
+  .home__about-h-track {
+    flex-direction: column;
+    width: 100%;
+    height: auto;
+  }
+
+  .home__about-h-panel {
+    flex: 0 0 auto;
+    width: 100%;
+    height: auto;
+  }
+
+  .home__about-h-panel--welcome {
+    min-height: min(92svh, 820px);
+    overflow: hidden;
+  }
+
+  .home__about-h-panel--story {
+    padding: clamp(64px, 8vh, 108px) var(--ds-nav-inset) clamp(72px, 9vh, 120px);
+  }
+
+  .home__about-progress-enter {
+    display: none;
   }
 
   .home__cta::before,
@@ -1448,28 +1571,5 @@
   .riviera-logo__mask-rect,
   .riviera-logo__dot {
     animation: none;
-  }
-}
-
-/* ============ CODROPS SCROLL BLUR TYPOGRAPHY ============ */
-.scroll-blur-text .word {
-  display: inline-block;
-  white-space: nowrap;
-}
-
-.scroll-blur-text .char {
-  display: inline-block;
-}
-
-.scroll-blur-text--effect-3 .char {
-  transform-origin: center center;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .scroll-blur-text .word,
-  .scroll-blur-text .char {
-    filter: none !important;
-    opacity: 1 !important;
-    transform: none !important;
   }
 }

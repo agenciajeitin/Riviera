@@ -4,12 +4,13 @@
    All 31 unique services mapped to live Fresha offerItemId / offerItems
    ============================================================ */
 
-export const FRESHA_PID = "1066291";
-export const FRESHA_VENUE_SLUG =
-  "riviera-beauty-salon-sydney-rockdale-633-princes-highway-meiyh7lj";
+import {
+  FRESHA_PID,
+  FRESHA_VENUE_SLUG,
+  FRESHA_ALL_SERVICES_URL,
+} from "./freshaLinks";
 
-/** Opens Fresha booking menu cleanly with NOTHING pre-selected */
-export const FRESHA_ALL_SERVICES_URL = `https://www.fresha.com/a/${FRESHA_VENUE_SLUG}/booking?menu=true&pId=${FRESHA_PID}&allOffer=true`;
+export { FRESHA_PID, FRESHA_VENUE_SLUG, FRESHA_ALL_SERVICES_URL };
 
 /** Builds a Fresha deep-link that pre-selects the service (or exact variant when sv: is known) */
 export function buildFreshaBookingUrl(
@@ -69,7 +70,7 @@ export interface ConsultationAnswers {
 
 export interface ServiceVariantOption {
   label: string;
-  length: HairLengthId | "addon";
+  length?: HairLengthId | "addon";
   thickness?: "thin" | "thick" | "any";
   duration: string;
   priceAud: number;
@@ -1009,12 +1010,15 @@ export const RIVIERA_SERVICES: RivieraServiceItem[] = [
     hairTypes: ["regular-thin", "regular-thick", "coarse-afro"],
     keywords: ["extensions", "tape", "retape", "mega hair", "packet", "21.5", "25 inch"],
     variants: [
-      { label: "Retape - Half Head (1 Packet)", length: "shoulder", thickness: "any", duration: "2h", priceAud: 300, isFromPrice: true, variantOfferItems: "sv:15200975" },
-      { label: "Retape - Full Head (2 Packets)", length: "mid-back", thickness: "any", duration: "2h", priceAud: 600, isFromPrice: true, variantOfferItems: "sv:15200974" },
-      { label: "Retape - 1.5 Heads (3 Packets)", length: "waist", thickness: "any", duration: "3h", priceAud: 900, isFromPrice: true, variantOfferItems: "sv:15200973" },
-      { label: "Half Head (1 Packet) - 21.5\"", length: "shoulder-blades", thickness: "any", duration: "1h", priceAud: 350, isFromPrice: true, variantOfferItems: "sv:15183527" },
-      { label: "Full Head (2 Packets) - 21.5\"", length: "lower-back", thickness: "any", duration: "1h 30min", priceAud: 700, isFromPrice: true, variantOfferItems: "sv:15200979" },
-      { label: "Full Head (2 Packets) - 25\"", length: "tail-bone", thickness: "any", duration: "1h 30min", priceAud: 800, isFromPrice: true, variantOfferItems: "sv:15200978" },
+      { label: "Retape - Half Head (1 Packet)", thickness: "any", duration: "2h", priceAud: 300, isFromPrice: true, variantOfferItems: "sv:15200975" },
+      { label: "Retape - Full Head (2 Packets)", thickness: "any", duration: "2h", priceAud: 600, isFromPrice: true, variantOfferItems: "sv:15200974" },
+      { label: "Retape - 1.5 Heads (3 Packets)", thickness: "any", duration: "3h", priceAud: 900, isFromPrice: true, variantOfferItems: "sv:15200973" },
+      { label: "New Set - Half Head (1 Packet) · 21.5\"", thickness: "any", duration: "1h", priceAud: 350, isFromPrice: true, variantOfferItems: "sv:15183527" },
+      { label: "New Set - Full Head (2 Packets) · 21.5\"", thickness: "any", duration: "1h 30min", priceAud: 700, isFromPrice: true, variantOfferItems: "sv:15200979" },
+      { label: "New Set - 1.5 Heads (3 Packets) · 21.5\"", thickness: "any", duration: "2h", priceAud: 1050, isFromPrice: true, variantOfferItems: "sv:15200977" },
+      { label: "New Set - Half Head (1 Packet) · 25\"", thickness: "any", duration: "1h", priceAud: 400, isFromPrice: true, variantOfferItems: "sv:15200980" },
+      { label: "New Set - Full Head (2 Packets) · 25\"", thickness: "any", duration: "1h 30min", priceAud: 800, isFromPrice: true, variantOfferItems: "sv:15200978" },
+      { label: "New Set - 1.5 Heads (3 Packets) · 25\"", thickness: "any", duration: "2h", priceAud: 1200, isFromPrice: true, variantOfferItems: "sv:15200976" },
     ],
   },
   {
@@ -1120,6 +1124,12 @@ function findBestVariant(
   hairType: HairTypeId
 ): ServiceVariantOption | undefined {
   if (!service.variants || service.variants.length === 0) return undefined;
+
+  // Services with non-length variants (e.g. Tape Extensions packet counts) shouldn't be guessed from hair length
+  const hasLengthVariants = service.variants.some(
+    (v) => v.length && v.length !== "addon"
+  );
+  if (!hasLengthVariants) return undefined;
 
   const thickness: "thin" | "thick" | "any" =
     hairType === "regular-thin"
@@ -1237,6 +1247,7 @@ export function getRecommendedServices(
   const isReturning = answers.returningNanoplasty === true;
   const isDamaged = answers.restrictions.includes("bleached-damaged");
   const hasTapes = answers.restrictions.includes("tape-extensions");
+  const wantsAddons = answers.restrictions.includes("want-addons");
 
   const restrictionCallouts: string[] = [];
   if (hasTapes && goal !== "styling") {
@@ -1245,13 +1256,24 @@ export function getRecommendedServices(
     );
   }
   if (isDamaged && (goal === "straight" || goal === "smooth")) {
-    restrictionCallouts.push(
-      "Bleached or over-processed hair noted: we’ve included Extreme Recovery / Hair Botox below as a gentler or restorative pre-care option."
-    );
+    if (goal === "smooth" && length === "fringe" && !isAfro) {
+      restrictionCallouts.push(
+        "Hair Botox starts from Shoulder length upwards — for Fringe Only on chemically treated hair, we matched Brazilian Keratin (Fringe) and listed Hair Botox below if you’d like full-head restoration."
+      );
+    } else {
+      restrictionCallouts.push(
+        "Bleached or over-processed hair noted: we’ve included Extreme Recovery / Hair Botox below as a gentler or restorative pre-care option."
+      );
+    }
   }
   if (isAfro && (goal === "straight" || goal === "smooth")) {
     restrictionCallouts.push(
       "Coarse / Afro specialist note: please book an early morning time slot (dedicated 4.5–6h session)."
+    );
+  }
+  if (wantsAddons) {
+    restrictionCallouts.push(
+      "Exclusive treatment add-ons unlocked below: combine Pre-Wash (AU$ 25), After Wash (AU$ 45) or Treatment Trim (AU$ 60) straight into your session before booking."
     );
   }
 
@@ -1363,19 +1385,22 @@ export function getRecommendedServices(
         )
       );
     } else {
+      const useBotoxAsPrimary = isDamaged && length !== "fringe";
       primary = buildRecommendation(
-        pickServiceById(isDamaged ? "hair-botox" : "brazilian-keratin"),
-        isDamaged ? "Best Match · Gentle Smoothing & Repair" : "Best Match · Smooth & Less Volume",
-        isDamaged
+        pickServiceById(useBotoxAsPrimary ? "hair-botox" : "brazilian-keratin"),
+        useBotoxAsPrimary
+          ? "Best Match · Gentle Smoothing & Repair"
+          : "Best Match · Smooth & Less Volume",
+        useBotoxAsPrimary
           ? "Because your hair is bleached or chemically processed, Hair Botox restores fibre strength while taming frizz."
           : "Our Brazilian Keratin reduces frizz and volume for ~4 months with effortless daily styling and gradual fade.",
         answers
       );
       alternatives.push(
         buildRecommendation(
-          pickServiceById(isDamaged ? "brazilian-keratin" : "hair-botox"),
-          isDamaged ? "Stronger Smoothing (~4 mo)" : "Deep Repair & Gloss",
-          isDamaged
+          pickServiceById(useBotoxAsPrimary ? "brazilian-keratin" : "hair-botox"),
+          useBotoxAsPrimary ? "Stronger Smoothing (~4 mo)" : "Deep Repair & Gloss",
+          useBotoxAsPrimary
             ? "Temporary Brazilian smoothing if your strands are strong enough for light heat sealing."
             : "Intensive conditioning & frizz reduction rated 5.0★ — lighter and gentler than Keratin.",
           answers

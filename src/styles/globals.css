@@ -1,13 +1,32 @@
 /* Riviera Beauty — global styles (pill-rounded glass Services toolbar) */
 @import "tailwindcss";
 @import "lenis/dist/lenis.css";
-@import "flatpickr/dist/flatpickr.min.css";
 @import "./fonts.css";
-@import "./reference/kalm.css";
-@import "./reference/animations.css";
 @import "./landing/home.css";
 @import "./landing/services.css";
 @import "./windows/window.css";
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: #1f1610;
+    color: #382718;
+    -webkit-text-size-adjust: 100%;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+  }
+
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+}
 
 @theme {
   --color-cream: #fff7f0;

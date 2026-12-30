@@ -26,6 +26,7 @@
   display: flex;
   flex-direction: column;
   isolation: isolate;
+  box-shadow: 0 28px 80px rgba(14, 10, 5, 0.34);
 }
 
 /* Degradê contínuo acima da seção para emendar perfeitamente o fundo #312b1e com o estúdio de About */
@@ -1903,10 +1904,25 @@
   flex: 1 1 auto;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(56, 39, 24, 0.22) transparent;
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.rv-cart-box__body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.rv-cart-box__body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.rv-cart-box__body::-webkit-scrollbar-thumb {
+  background: rgba(56, 39, 24, 0.2);
+  border-radius: 999px;
 }
 
 .rv-cart-box__list {

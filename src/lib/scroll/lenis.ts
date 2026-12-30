@@ -7,8 +7,19 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 let lenisInstance: Lenis | null = null;
 let tickerCallback: ((time: number) => void) | null = null;
 
-export function initLenis(): Lenis {
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+export function initLenis(): Lenis | null {
   gsap.registerPlugin(ScrollTrigger);
+
+  if (prefersReducedMotion()) {
+    return null;
+  }
 
   if (lenisInstance) {
     return lenisInstance;
@@ -59,12 +70,24 @@ export function startLenis(): void {
   lenisInstance?.start();
 }
 
+export function scrollToImmediate(top: number): void {
+  if (lenisInstance) {
+    lenisInstance.scrollTo(top, { immediate: true, force: true });
+    ScrollTrigger.update();
+    return;
+  }
+  window.scrollTo({ top, behavior: "auto" });
+}
+
 export function scrollToSection(sectionId: string): void {
+  const reduced = prefersReducedMotion();
+  const nativeBehavior: ScrollBehavior = reduced ? "auto" : "smooth";
+
   if (sectionId === "top") {
-    if (lenisInstance) {
+    if (lenisInstance && !reduced) {
       lenisInstance.scrollTo(0, { duration: 1.2 });
     } else {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: nativeBehavior });
     }
     return;
   }
@@ -72,25 +95,9 @@ export function scrollToSection(sectionId: string): void {
   const target = document.getElementById(sectionId);
   if (!target) return;
 
-  if (sectionId === "resultAndBenefit") {
-    const allTriggers = ScrollTrigger.getAll();
-    const yOffset = -2;
-    const targetTop = target.getBoundingClientRect().top + window.scrollY + yOffset;
-    if (lenisInstance) {
-      lenisInstance.scrollTo(targetTop, { duration: 1.1 });
-    } else {
-      allTriggers.forEach((t) => t.disable(false));
-      window.scrollTo({ top: targetTop, behavior: "smooth" });
-      window.setTimeout(() => {
-        allTriggers.forEach((t) => t.enable(false));
-      }, 1000);
-    }
-    return;
-  }
-
-  if (lenisInstance) {
+  if (lenisInstance && !reduced) {
     lenisInstance.scrollTo(target, { duration: 1.1 });
   } else {
-    target.scrollIntoView({ behavior: "smooth" });
+    target.scrollIntoView({ behavior: nativeBehavior });
   }
 }

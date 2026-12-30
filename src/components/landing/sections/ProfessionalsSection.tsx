@@ -63,13 +63,16 @@ const REVIEW_LOOP_MIDDLE = 2;
 
 interface SpecialistCardProps {
   specialist: TeamSpecialist;
+  isActive: boolean;
 }
 
-function SpecialistCard({ specialist }: SpecialistCardProps) {
+function SpecialistCard({ specialist, isActive }: SpecialistCardProps) {
   const totalReviews = specialist.reviews.length;
   // Carrossel infinito: a faixa repete os comentários em cópias e, ao terminar
   // cada deslize, volta em silêncio para a cópia do meio (sem o usuário perceber).
   const loopBase = totalReviews * REVIEW_LOOP_MIDDLE;
+  const maxLoopPos = totalReviews * REVIEW_LOOP_COPIES - 2;
+  const minLoopPos = 1;
   const [reviewPos, setReviewPos] = useState(loopBase);
   const [reviewJumping, setReviewJumping] = useState(false);
   const [reviewsPaused, setReviewsPaused] = useState(false);
@@ -81,12 +84,12 @@ function SpecialistCard({ specialist }: SpecialistCardProps) {
 
   const handlePrevReview = () => {
     setReviewJumping(false);
-    setReviewPos((prev) => prev - 1);
+    setReviewPos((prev) => Math.max(minLoopPos, prev - 1));
   };
 
   const handleNextReview = () => {
     setReviewJumping(false);
-    setReviewPos((prev) => prev + 1);
+    setReviewPos((prev) => Math.min(maxLoopPos, prev + 1));
   };
 
   const handleTrackTransitionEnd = (event: React.TransitionEvent<HTMLDivElement>) => {
@@ -95,6 +98,16 @@ function SpecialistCard({ specialist }: SpecialistCardProps) {
     setReviewJumping(true);
     setReviewPos(loopBase + reviewIndex);
   };
+
+  // Fallback de segurança caso o navegador pule transitionend (aba em segundo plano / fora da tela)
+  useEffect(() => {
+    if (reviewPos >= loopBase && reviewPos < loopBase + totalReviews) return;
+    const fallback = window.setTimeout(() => {
+      setReviewJumping(true);
+      setReviewPos(loopBase + reviewIndex);
+    }, 820);
+    return () => window.clearTimeout(fallback);
+  }, [reviewPos, loopBase, totalReviews, reviewIndex]);
 
   // Depois do salto silencioso, reativa a transição no frame seguinte
   useEffect(() => {
@@ -105,16 +118,16 @@ function SpecialistCard({ specialist }: SpecialistCardProps) {
     return () => window.cancelAnimationFrame(frame);
   }, [reviewJumping]);
 
-  // Passagem automática dos comentários (reinicia a cada troca e pausa no hover/foco)
+  // Passagem automática dos comentários (apenas enquanto este card está ativo e visível)
   useEffect(() => {
-    if (reviewsPaused || totalReviews < 2) return;
+    if (!isActive || reviewsPaused || totalReviews < 2) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setTimeout(() => {
       setReviewJumping(false);
-      setReviewPos((prev) => prev + 1);
+      setReviewPos((prev) => Math.min(maxLoopPos, prev + 1));
     }, REVIEW_AUTOPLAY_MS);
     return () => window.clearTimeout(timer);
-  }, [reviewIndex, reviewsPaused, totalReviews]);
+  }, [isActive, reviewPos, reviewsPaused, totalReviews, maxLoopPos]);
 
   const handleSwipeStart = (event: React.PointerEvent<HTMLDivElement>) => {
     swipeStartX.current = event.clientX;
@@ -192,7 +205,7 @@ function SpecialistCard({ specialist }: SpecialistCardProps) {
       {/* 3. Faixa inferior de comentários do Fresha (2 cards + 2 bolinhas empilhadas na direita — Print 2) */}
       <div className="rv-team-card__reviews">
         <div
-          className={`rv-team-card__reviews-stage${reviewsPaused ? " is-paused" : ""}`}
+          className={`rv-team-card__reviews-stage${!isActive || reviewsPaused ? " is-paused" : ""}`}
           style={{ "--rv-team-review-ms": `${REVIEW_AUTOPLAY_MS}ms` } as React.CSSProperties}
           onMouseEnter={() => setReviewsPaused(true)}
           onMouseLeave={() => setReviewsPaused(false)}
@@ -268,6 +281,7 @@ function SpecialistCard({ specialist }: SpecialistCardProps) {
 
 export function ProfessionalsSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const headerRef = useRef<HTMLDivElement | null>(null);
   const photoPanRef = useRef<HTMLDivElement | null>(null);
@@ -277,14 +291,17 @@ export function ProfessionalsSection() {
   const scrimSplitFrontRef = useRef<HTMLDivElement | null>(null);
   const titleFrontRef = useRef<HTMLDivElement | null>(null);
   const hintRef = useRef<HTMLDivElement | null>(null);
+  const hintInnerRef = useRef<HTMLDivElement | null>(null);
   const arcsRef = useRef<SVGSVGElement | null>(null);
   const cardSlotRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [cardsVisible, setCardsVisible] = useState(false);
+  const [isDesktopLayout, setIsDesktopLayout] = useState(true);
 
   useEffect(() => {
     const section = sectionRef.current;
+    const sentinel = sentinelRef.current;
     const stage = stageRef.current;
     const header = headerRef.current;
     const photoPan = photoPanRef.current;
@@ -297,9 +314,10 @@ export function ProfessionalsSection() {
     const scrimSplits = [scrimSplit, scrimSplitFront].filter(Boolean) as HTMLElement[];
     const titleFront = titleFrontRef.current;
     const hint = hintRef.current;
+    const hintInner = hintInnerRef.current;
     const arcs = arcsRef.current;
 
-    if (!section || !stage || !header || !photoPan) return;
+    if (!section || !sentinel || !stage || !header || !photoPan) return;
 
     const prefersReduced =
       typeof window !== "undefined" &&
@@ -313,7 +331,13 @@ export function ProfessionalsSection() {
 
     const mm = gsap.matchMedia();
 
+    mm.add("(max-width: 991px)", () => {
+      setIsDesktopLayout(false);
+      setCardsVisible(true);
+    });
+
     mm.add("(min-width: 992px)", () => {
+      setIsDesktopLayout(true);
       const slots = cardSlotRefs.current.filter(
         (el): el is HTMLDivElement => el !== null
       );
@@ -346,6 +370,9 @@ export function ProfessionalsSection() {
       };
 
       // Estado inicial explícito no GSAP
+      const headerTitleLines = Array.from(
+        header.querySelectorAll<HTMLElement>(".rv-team__title-line")
+      );
       gsap.set(header, {
         xPercent: -50,
         x: 0,
@@ -354,6 +381,23 @@ export function ProfessionalsSection() {
         opacity: 1,
         filter: "blur(0px)",
       });
+      if (headerTitleLines.length > 0) {
+        gsap.set(headerTitleLines, {
+          opacity: 0,
+          y: 30,
+          filter: "blur(12px)",
+        });
+      }
+      if (arcs) {
+        gsap.set(arcs, { opacity: 0 });
+      }
+      if (hintInner) {
+        gsap.set(hintInner, {
+          opacity: 0,
+          y: 14,
+          filter: "blur(6px)",
+        });
+      }
       gsap.set(photoPans, { x: 0, y: 0, scale: 1.03 });
       if (frontShade) {
         gsap.set(frontShade, { x: 0 });
@@ -381,9 +425,63 @@ export function ProfessionalsSection() {
         });
       });
 
+      // Animação de entrada dos elementos assim que a sessão anterior sobe e revela a foto fixa das profissionais
+      const entranceTl = gsap.timeline({ paused: true });
+      if (arcs) {
+        entranceTl.to(
+          arcs,
+          {
+            opacity: 1,
+            duration: 0.9,
+            ease: "power2.out",
+          },
+          0
+        );
+      }
+      if (headerTitleLines.length > 0) {
+        entranceTl.to(
+          headerTitleLines,
+          {
+            opacity: 1,
+            y: 0,
+            filter: "blur(0px)",
+            duration: 0.95,
+            stagger: 0.14,
+            ease: "power3.out",
+            clearProps: "filter",
+          },
+          0.06
+        );
+      }
+      if (hintInner) {
+        entranceTl.to(
+          hintInner,
+          {
+            opacity: 1,
+            y: 0,
+            filter: "blur(0px)",
+            duration: 0.7,
+            ease: "power3.out",
+            clearProps: "filter",
+          },
+          0.36
+        );
+      }
+
+      const entranceTrigger = ScrollTrigger.create({
+        trigger: sentinel,
+        start: "top 48%",
+        onEnter: () => entranceTl.play(),
+        onLeaveBack: () => entranceTl.reverse(),
+      });
+
+      if (entranceTrigger.progress > 0) {
+        entranceTl.progress(1);
+      }
+
       const tl = gsap.timeline({
         scrollTrigger: {
-          trigger: section,
+          trigger: sentinel,
           start: "top top",
           end: "bottom bottom",
           scrub: 0.65,
@@ -578,9 +676,11 @@ export function ProfessionalsSection() {
       }
 
       // Breve respiro no final com o 3º card em foco (0.94 -> 1.0)
-      tl.to({}, { duration: 0.06 });
+      tl.to({}, { duration: 0.06 }, 0.94);
 
       return () => {
+        entranceTrigger.kill();
+        entranceTl.kill();
         tl.kill();
       };
     });
@@ -602,10 +702,15 @@ export function ProfessionalsSection() {
   return (
     <section
       ref={sectionRef}
-      id="professionals"
-      className="rv-team section nav--light"
+      className="rv-team"
       aria-label="Our Specialists"
     >
+      <div
+        ref={sentinelRef}
+        id="professionals"
+        className="rv-team__section-sentinel section nav--light"
+        aria-hidden="true"
+      />
       <div ref={stageRef} className="rv-team__stage">
         {/* Foto full screen das profissionais (100vw x 100svh) com pan suave para a esquerda no scroll */}
         <div className="rv-team__media">
@@ -675,8 +780,10 @@ export function ProfessionalsSection() {
 
         {/* Dica discreta de scroll no Frame 1 */}
         <div ref={hintRef} className="rv-team__scroll-hint" aria-hidden="true">
-          <ArrowDown size={12} />
-          <span>Scroll to meet the team</span>
+          <div ref={hintInnerRef} className="rv-team__scroll-hint-inner">
+            <ArrowDown size={12} />
+            <span>Scroll to meet the team</span>
+          </div>
         </div>
 
         {/* Mesmo título, agora na frente: sobe da base e para embaixo das especialistas */}
@@ -700,7 +807,10 @@ export function ProfessionalsSection() {
               }`}
               style={{ zIndex: index + 1 }}
             >
-              <SpecialistCard specialist={specialist} />
+              <SpecialistCard
+                specialist={specialist}
+                isActive={!isDesktopLayout || (cardsVisible && activeIndex === index)}
+              />
             </div>
           ))}
         </div>

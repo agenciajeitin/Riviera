@@ -101,6 +101,8 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(56, 39, 24, 0.24) transparent;
   padding: clamp(14px, 1.4vw, 22px) clamp(16px, 1.7vw, 26px);
 }
 

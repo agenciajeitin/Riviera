@@ -1,15 +1,16 @@
 {
-  "name": "kalm-moments-replica",
+  "name": "riviera-beauty",
   "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node scripts/sync-html-export.mjs",
+    "build": "next build",
+    "sync:html": "node scripts/sync-html-export.mjs",
     "start": "next start",
-    "lint": "next lint"
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit"
   },
   "dependencies": {
-    "@gsap/react": "^2.1.2",
     "flatpickr": "^4.6.13",
     "gsap": "^3.12.7",
     "lenis": "^1.1.20",

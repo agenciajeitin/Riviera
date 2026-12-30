@@ -189,6 +189,19 @@ export function HomeHeroClient() {
     const hViewport = root.querySelector<HTMLElement>(".home__about-h-viewport");
     const hPanels = Array.from(root.querySelectorAll<HTMLElement>(".home__about-h-panel"));
     const aboutHeader = root.querySelector<HTMLElement>(".home__about-header");
+    const aboutProgressEnter = root.querySelector<HTMLElement>(
+      ".home__about-progress-enter"
+    );
+    const aboutProgressBox = root.querySelector<HTMLElement>(".home__about-progress");
+    const aboutProgressFill = root.querySelector<HTMLElement>(
+      ".home__about-progress-fill"
+    );
+    const aboutProgressLabel1 = root.querySelector<HTMLElement>(
+      ".home__about-progress-label--1"
+    );
+    const aboutProgressLabel2 = root.querySelector<HTMLElement>(
+      ".home__about-progress-label--2"
+    );
     const aboutDisplayParts = root.querySelectorAll<HTMLElement>(".home__about-display-part");
     const storyBlurEls = Array.from(root.querySelectorAll<HTMLElement>(".home__story-blur-text"));
     const storySplits: SplitType[] = [];
@@ -358,6 +371,13 @@ export function HomeHeroClient() {
         if (aboutHeader) {
           gsap.set(aboutHeader, { y: "0vh" });
         }
+        if (aboutProgressEnter) {
+          gsap.set(aboutProgressEnter, {
+            opacity: 0,
+            y: 14,
+            filter: "blur(10px)",
+          });
+        }
         if (aboutDisplayParts.length > 0) {
           aboutDisplayParts.forEach((el, idx) => {
             const isLast = idx === aboutDisplayParts.length - 1;
@@ -383,6 +403,9 @@ export function HomeHeroClient() {
             applyExpandFrame();
             gsap.set(introCopy, { opacity: 0, scale: 0.96 });
             if (aboutArcs) gsap.set(aboutArcs, { opacity: 1 });
+            if (aboutProgressEnter) {
+              gsap.set(aboutProgressEnter, { opacity: 1, y: 0, filter: "blur(0px)" });
+            }
             if (aboutDisplayParts.length > 0) {
               gsap.set(aboutDisplayParts, { opacity: 1, y: 0, filter: "blur(0px)" });
             }
@@ -444,6 +467,21 @@ export function HomeHeroClient() {
               );
             });
           }
+
+          if (aboutProgressEnter) {
+            tl.to(
+              aboutProgressEnter,
+              {
+                opacity: 1,
+                y: 0,
+                filter: "blur(0px)",
+                duration: 0.72,
+                ease: "power3.out",
+                clearProps: "filter",
+              },
+              0.62
+            );
+          }
         };
 
         const playClose = () => {
@@ -471,6 +509,20 @@ export function HomeHeroClient() {
               aboutArcs,
               {
                 opacity: 0,
+                duration: 0.22,
+                ease: "power2.out",
+              },
+              0
+            );
+          }
+
+          if (aboutProgressEnter) {
+            tl.to(
+              aboutProgressEnter,
+              {
+                opacity: 0,
+                y: 12,
+                filter: "blur(8px)",
                 duration: 0.22,
                 ease: "power2.out",
               },
@@ -523,17 +575,14 @@ export function HomeHeroClient() {
           playOpen(true);
         }
 
-        // 2) Rolagem lateral contínua mantendo fundo de estúdio + círculos em linha:
-        //    - Painel 1 ("Welcome to / Riviera Beauty" + retrato) desliza para a esquerda
-        //    - Painel 2 ("Crafted with genuine care" + textos com Codrops Effect 1) entra pela direita
-        //    - Extensível: basta adicionar novos .home__about-h-panel na trilha horizontal
+        // 2) Rolagem em fases cadenciadas (3 rolagens na barra do Welcome -> deslize lateral -> 3 rolagens na barra dos textos -> blur/fade-out -> Serviços):
         const panelShiftCount = Math.max(1, hPanels.length - 1);
         const horizontalTl = gsap.timeline({
           scrollTrigger: {
             trigger: introSection,
             start: "top -30%",
             end: "bottom bottom",
-            scrub: 0.45,
+            scrub: 0.35,
             invalidateOnRefresh: true,
           },
         });
@@ -557,9 +606,9 @@ export function HomeHeroClient() {
             aboutHeader,
             { y: "0vh" },
             {
-              y: "-3vh",
+              y: "-2.8vh",
               ease: "none",
-              duration: 0.18,
+              duration: 0.28,
             },
             0
           );
@@ -571,10 +620,10 @@ export function HomeHeroClient() {
               portraitParallax,
               { y: "1.5vh", scale: 1 },
               {
-                y: "-2vh",
-                scale: 1.03,
+                y: "-1.8vh",
+                scale: 1.028,
                 ease: "none",
-                duration: 0.18,
+                duration: 0.28,
               },
               0
             )
@@ -583,9 +632,9 @@ export function HomeHeroClient() {
               {
                 xPercent: -8,
                 ease: "none",
-                duration: 0.48,
+                duration: 0.34,
               },
-              0.14
+              0.28
             );
         }
 
@@ -594,14 +643,14 @@ export function HomeHeroClient() {
           horizontalTl.to(
             scrollState,
             {
-              x: () => window.innerWidth * panelShiftCount,
+              x: () => hViewport.clientWidth * panelShiftCount,
               ease: "none",
-              duration: 0.46,
+              duration: 0.32,
               onUpdate: () => {
                 hViewport.scrollLeft = scrollState.x;
               },
             },
-            0.14
+            0.28
           );
         }
 
@@ -623,13 +672,13 @@ export function HomeHeroClient() {
               y: 0,
               filter: "none",
               ease: "power2.out",
-              duration: 0.16,
+              duration: 0.14,
             },
-            0.28 + idx * 0.045
+            0.38 + idx * 0.04
           );
         });
 
-        // Codrops ScrollBlurTypography (Effect 1) determinístico: garante 100% das letras nítidas exatamente em t = 0.60
+        // Codrops ScrollBlurTypography (Effect 1) determinístico: garante 100% das letras nítidas exatamente ao travar o Slide 2 (t = 0.60)
         const allStoryChars: HTMLElement[] = [];
         storyBlurEls.forEach((el) => {
           el.classList.add("scroll-blur-text", "scroll-blur-text--effect-1");
@@ -671,12 +720,102 @@ export function HomeHeroClient() {
             {
               p: 1,
               ease: "none",
-              duration: 0.38,
+              duration: 0.26,
               onUpdate: applyStoryBlur,
             },
-            0.22
+            0.34
           );
         }
+
+        // Controle determinístico da barrinha inferior esquerda (3 rolagens -> deslize -> 3 rolagens -> blur fade-out)
+        if (aboutProgressBox && aboutProgressFill) {
+          const barState = { p: 0 };
+          const applyAboutBar = () => {
+            const t = Math.min(1, Math.max(0, barState.p));
+
+            if (t <= 0.28) {
+              const fill = t / 0.28;
+              aboutProgressFill.style.transform = `scaleX(${fill.toFixed(4)})`;
+              aboutProgressBox.style.opacity = "1";
+              aboutProgressBox.style.filter = "none";
+              aboutProgressBox.style.transform = "translate3d(0, 0, 0)";
+              if (aboutProgressLabel1) {
+                aboutProgressLabel1.style.opacity = "1";
+                aboutProgressLabel1.style.filter = "none";
+              }
+              if (aboutProgressLabel2) {
+                aboutProgressLabel2.style.opacity = "0";
+                aboutProgressLabel2.style.filter = "blur(6px)";
+              }
+            } else if (t < 0.6) {
+              const u = (t - 0.28) / (0.6 - 0.28);
+              const resetFill = u < 0.35 ? 1 - u / 0.35 : 0;
+              aboutProgressFill.style.transform = `scaleX(${Math.max(0, resetFill).toFixed(4)})`;
+              aboutProgressBox.style.opacity = "1";
+              aboutProgressBox.style.filter = "none";
+              aboutProgressBox.style.transform = "translate3d(0, 0, 0)";
+
+              const l1 = Math.max(0, 1 - u * 2.4);
+              const l2 = Math.min(1, Math.max(0, (u - 0.45) * 2.2));
+              if (aboutProgressLabel1) {
+                aboutProgressLabel1.style.opacity = l1.toFixed(3);
+                aboutProgressLabel1.style.filter =
+                  l1 < 0.99 ? `blur(${((1 - l1) * 6).toFixed(2)}px)` : "none";
+              }
+              if (aboutProgressLabel2) {
+                aboutProgressLabel2.style.opacity = l2.toFixed(3);
+                aboutProgressLabel2.style.filter =
+                  l2 < 0.99 ? `blur(${((1 - l2) * 6).toFixed(2)}px)` : "none";
+              }
+            } else if (t <= 0.88) {
+              const fill = (t - 0.6) / 0.28;
+              aboutProgressFill.style.transform = `scaleX(${fill.toFixed(4)})`;
+              aboutProgressBox.style.opacity = "1";
+              aboutProgressBox.style.filter = "none";
+              aboutProgressBox.style.transform = "translate3d(0, 0, 0)";
+              if (aboutProgressLabel1) {
+                aboutProgressLabel1.style.opacity = "0";
+                aboutProgressLabel1.style.filter = "blur(6px)";
+              }
+              if (aboutProgressLabel2) {
+                aboutProgressLabel2.style.opacity = "1";
+                aboutProgressLabel2.style.filter = "none";
+              }
+            } else {
+              // Ao completar a barra nos textos, some com efeito blur + perda de opacidade antes de ir para Serviços
+              const exit = Math.min(1, (t - 0.88) / 0.1);
+              const eased = exit * exit * (3 - 2 * exit);
+              aboutProgressFill.style.transform = "scaleX(1)";
+              aboutProgressBox.style.opacity = (1 - eased).toFixed(3);
+              aboutProgressBox.style.filter = `blur(${(eased * 12).toFixed(2)}px)`;
+              aboutProgressBox.style.transform = `translate3d(0, ${(eased * 10).toFixed(2)}px, 0)`;
+              if (aboutProgressLabel1) {
+                aboutProgressLabel1.style.opacity = "0";
+              }
+              if (aboutProgressLabel2) {
+                aboutProgressLabel2.style.opacity = "1";
+                aboutProgressLabel2.style.filter = "none";
+              }
+            }
+          };
+
+          applyAboutBar();
+          horizontalTl.to(
+            barState,
+            {
+              p: 1,
+              ease: "none",
+              duration: 1,
+              onUpdate: applyAboutBar,
+            },
+            0
+          );
+        }
+
+        return () => {
+          stateTl?.kill();
+          portraitImg.removeEventListener("load", onPortraitLoad);
+        };
       }
     }, pageRef);
 
@@ -1050,6 +1189,26 @@ export function HomeHeroClient() {
                   </div>
                 </div>
               </div>
+              </div>
+            </div>
+
+            {/* Barrinha de carregamento no canto inferior esquerdo — 3 rolagens por etapa, some com blur antes de Serviços */}
+            <div className="home__about-progress-enter" aria-hidden="true">
+              <div className="home__about-progress">
+                <div className="home__about-progress-meta">
+                  <span className="home__about-progress-labels">
+                    <span className="home__about-progress-label home__about-progress-label--1">
+                      01 · Welcome
+                    </span>
+                    <span className="home__about-progress-label home__about-progress-label--2">
+                      02 · Our Story
+                    </span>
+                  </span>
+                  <span className="home__about-progress-cue">Scroll</span>
+                </div>
+                <div className="home__about-progress-track">
+                  <div className="home__about-progress-fill" />
+                </div>
               </div>
             </div>
           </div>

@@ -1,4 +1,7 @@
 import React from "react";
+import "flatpickr/dist/flatpickr.min.css";
+import "@/styles/reference/kalm.css";
+import "@/styles/reference/animations.css";
 import { KalmHomeClient } from "@/components/reference/KalmHomeClient";
 
 export const metadata = {

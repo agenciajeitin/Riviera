@@ -1,14 +1,23 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import SplitType from "split-type";
 import { ArrowRight } from "lucide-react";
-import { FRESHA_ALL_SERVICES_URL } from "@/data/landing/rivieraServices";
+import { FRESHA_ALL_SERVICES_URL } from "@/data/landing/freshaLinks";
 import { scrollToSection } from "@/lib/scroll/lenis";
 import { FreshaLogoSvg } from "@/components/landing/ui/FreshaLogoSvg";
-import { ServiceConsultationWindow } from "@/components/windows/ServiceConsultationWindow";
+
+const loadConsultationWindow = () =>
+  import("@/components/windows/ServiceConsultationWindow").then(
+    (mod) => mod.ServiceConsultationWindow
+  );
+
+const ServiceConsultationWindow = dynamic(loadConsultationWindow, {
+  ssr: false,
+});
 
 const THREE_WOMEN_IMG = "/img/Three_women_posing_for_portrait_b7d53024.png";
 
@@ -32,10 +41,24 @@ const SERVICES_STACK_CARDS = [
 ];
 
 export function ServicesConsultationSection() {
+  const [consultationMounted, setConsultationMounted] = useState(false);
   const [consultationOpen, setConsultationOpen] = useState(false);
   const [stackOpen, setStackOpen] = useState(false);
   const sectionRef = useRef<HTMLElement | null>(null);
   const sheetRef = useRef<HTMLDivElement | null>(null);
+
+  const preloadConsultation = useCallback(() => {
+    void loadConsultationWindow();
+  }, []);
+
+  const handleOpenConsultation = useCallback(() => {
+    setConsultationMounted(true);
+    setConsultationOpen(true);
+  }, []);
+
+  const handleCloseConsultation = useCallback(() => {
+    setConsultationOpen(false);
+  }, []);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -286,7 +309,9 @@ export function ServicesConsultationSection() {
               <button
                 type="button"
                 className="rv-services-stage__btn rv-services-stage__btn--primary"
-                onClick={() => setConsultationOpen(true)}
+                onMouseEnter={preloadConsultation}
+                onFocus={preloadConsultation}
+                onClick={handleOpenConsultation}
               >
                 <span>Discover Your Treatment</span>
                 <ArrowRight size={13} aria-hidden="true" />
@@ -365,10 +390,12 @@ export function ServicesConsultationSection() {
         </div>
       </section>
 
-      <ServiceConsultationWindow
-        isOpen={consultationOpen}
-        onClose={() => setConsultationOpen(false)}
-      />
+      {consultationMounted && (
+        <ServiceConsultationWindow
+          isOpen={consultationOpen}
+          onClose={handleCloseConsultation}
+        />
+      )}
     </>
   );
 }
