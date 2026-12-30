@@ -14,6 +14,7 @@ import { HeroVideo } from "./ui/HeroVideo";
 import { Preloader } from "./ui/Preloader";
 import { ServicesConsultationSection } from "./sections/ServicesConsultationSection";
 import { ProfessionalsSection } from "./sections/ProfessionalsSection";
+import { GoogleReviewsSection } from "./sections/GoogleReviewsSection";
 import { GallerySection } from "./sections/GallerySection";
 
 const NAV_LINKS = [
@@ -1233,6 +1234,9 @@ export function HomeHeroClient() {
 
       {/* ─── SESSÃO 5: GALERIA (COLUNAS EM MOSAICO + MODO LIVRE) ─── */}
       <GallerySection />
+
+      {/* ─── SESSÃO 6: AVALIAÇÕES DO GOOGLE (CARDS FLUTUANTES + TÍTULO CENTRAL) ─── */}
+      <GoogleReviewsSection />
 
       {/* Barra de rolagem customizada — apenas pill branca em efeito glass */}
       <GlassScrollbar />
