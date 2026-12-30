@@ -51,6 +51,39 @@ export function splitAndWrapLines(
   };
 }
 
+/**
+ * Separar um título letra por letra perde o kerning: em "SAY", o Y se afasta do A.
+ * Mede o texto corrido e devolve cada letra ao lugar (em em, para valer em qualquer tamanho).
+ * Chamar com as fontes já carregadas e antes de o título aparecer.
+ */
+export function restoreKerning(element: HTMLElement, chars: HTMLElement[] | null): void {
+  if (!chars?.length) return;
+
+  const probe = document.createElement("span");
+  probe.textContent = element.textContent;
+  probe.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap";
+  element.appendChild(probe);
+
+  const text = probe.firstChild as Text;
+  const range = document.createRange();
+  const natural: number[] = [];
+  for (let i = 0; i < text.length; i++) {
+    if (!text.data[i].trim()) continue;
+    range.setStart(text, i);
+    range.setEnd(text, i + 1);
+    natural.push(range.getBoundingClientRect().left);
+  }
+  probe.remove();
+
+  const current = chars.map((char) => char.getBoundingClientRect().left);
+  const fontSize = parseFloat(getComputedStyle(element).fontSize);
+  chars.forEach((char, i) => {
+    if (i === 0) return;
+    const shift = natural[i] - natural[i - 1] - (current[i] - current[i - 1]);
+    char.style.marginLeft = `${(shift / fontSize).toFixed(4)}em`;
+  });
+}
+
 export function wrapNodes(nodes: HTMLElement[], wrapperClass: string): HTMLElement[] {
   const wrappers: HTMLElement[] = [];
   nodes.forEach((node) => {

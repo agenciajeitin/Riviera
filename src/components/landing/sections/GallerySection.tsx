@@ -436,14 +436,14 @@ export function GallerySection() {
 
         <button
           type="button"
-          className="rv-gallery__toggle"
+          className="rv-services-stage__btn rv-gallery__toggle"
           onClick={open ? handleClose : handleOpen}
         >
           <span>{open ? GALLERY_COPY.close : GALLERY_COPY.open}</span>
           {open ? (
-            <X size={16} aria-hidden="true" />
+            <X size={14} aria-hidden="true" />
           ) : (
-            <ArrowUpRight size={16} aria-hidden="true" />
+            <ArrowUpRight size={15} aria-hidden="true" />
           )}
         </button>
       </div>
