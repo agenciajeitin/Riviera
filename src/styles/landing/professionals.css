@@ -36,6 +36,68 @@
   pointer-events: none;
 }
 
+/* Saída: a seção fica parada 60svh a mais, tempo em que se dissolve com a galeria
+   subindo por cima (mesmo valor do margin-top negativo em gallery.css) */
+@media screen and (min-width: 992px) {
+  .rv-team {
+    height: 520vh;
+    height: 520svh;
+  }
+
+  .rv-team__section-sentinel {
+    bottom: 60vh;
+    bottom: 60svh;
+  }
+
+  .rv-team__exit-edge {
+    display: none;
+  }
+}
+
+/* Degradê claro que dissolve a seção na galeria (posição escrita pelo ProfessionalsSection.tsx) */
+.rv-team__exit-veil {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  z-index: 12;
+  height: 150vh;
+  height: 150svh;
+  pointer-events: none;
+  transform: translate3d(0, 100%, 0);
+  will-change: transform;
+  background: linear-gradient(
+    to top,
+    #fff7f0 0,
+    #fff7f0 100svh,
+    rgba(255, 247, 240, 0.92) 109svh,
+    rgba(255, 247, 240, 0.68) 120svh,
+    rgba(255, 247, 240, 0.34) 133svh,
+    rgba(255, 247, 240, 0.1) 143svh,
+    rgba(255, 247, 240, 0) 100%
+  );
+}
+
+/* Faixa fina que suaviza a borda da seção enquanto ela rola normalmente */
+.rv-team__exit-edge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  z-index: 11;
+  height: 9vh;
+  height: 9svh;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    #fff7f0 0%,
+    rgba(255, 247, 240, 0.74) 28%,
+    rgba(255, 247, 240, 0.3) 62%,
+    rgba(255, 247, 240, 0) 100%
+  );
+}
+
 .rv-team__stage {
   position: sticky;
   top: 0;

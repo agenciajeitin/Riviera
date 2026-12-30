@@ -1,16 +1,20 @@
 /* ============================================================
    GALLERY SECTION (.rv-gallery-*): Riviera Beauty
    Palavra gigante + 5 colunas de fotos em alturas diferentes.
-   No scroll as colunas se cruzam e viram um mosaico; o botão
-   "View gallery" libera a navegação livre (GallerySection.tsx).
+   O scroll só inicia o movimento das colunas; o botão "View gallery"
+   completa o mosaico e libera a navegação (GallerySection.tsx).
    ============================================================ */
 
 .rv-gallery {
   position: relative;
   z-index: 6;
   width: 100%;
-  height: 230vh;
-  height: 230svh;
+  /* Respiro branco antes da galeria encaixar na tela */
+  --rv-gallery-pad: clamp(44px, 9vh, 100px);
+  box-sizing: border-box;
+  height: calc(135vh + var(--rv-gallery-pad));
+  height: calc(135svh + var(--rv-gallery-pad));
+  padding-top: var(--rv-gallery-pad);
   color: #382718;
   background-color: #fff7f0;
 }
@@ -24,6 +28,22 @@
   overflow: hidden;
   isolation: isolate;
   background-color: #fff7f0;
+}
+
+/* Computador: a galeria sobe por cima das profissionais enquanto elas se dissolvem.
+   Os primeiros 60svh ficam transparentes (mesmo valor em professionals.css) */
+@media screen and (min-width: 992px) {
+  .rv-gallery {
+    --rv-gallery-pad: 0px;
+    margin-top: -60vh;
+    margin-top: -60svh;
+    background: linear-gradient(to bottom, transparent calc(60vh - 3px), #fff7f0 calc(60vh - 3px));
+    background: linear-gradient(to bottom, transparent calc(60svh - 3px), #fff7f0 calc(60svh - 3px));
+  }
+
+  .rv-gallery__stage {
+    background-color: transparent;
+  }
 }
 
 .rv-gallery__stage[data-open] {
@@ -41,11 +61,12 @@
 .rv-gallery__intro {
   position: absolute;
   z-index: 1;
-  top: clamp(92px, 12.5vh, 128px);
+  top: clamp(112px, 17vh, 176px);
   left: 10vw;
   right: 11.5vw;
   display: flex;
-  align-items: flex-start;
+  align-items: flex-end;
+  align-items: last baseline;
   justify-content: space-between;
   gap: 24px;
   pointer-events: none;
@@ -59,17 +80,22 @@
   line-height: 0.86;
   letter-spacing: -0.045em;
   color: #382718;
+  opacity: var(--rv-gallery-in, 1);
+  filter: blur(calc((1 - var(--rv-gallery-in, 1)) * 34px));
+  transform: translate3d(0, calc((1 - var(--rv-gallery-in, 1)) * 70px), 0);
 }
 
 .rv-gallery__caption {
   width: 172px;
   flex: none;
-  margin: 1.4vw 0 0;
+  margin: 0;
   font-family: var(--font-montserrat), "Montserrat", Arial, sans-serif;
   font-size: 13.5px;
   font-weight: 500;
   line-height: 1.5;
   color: #382718;
+  opacity: var(--rv-gallery-in-late, 1);
+  filter: blur(calc((1 - var(--rv-gallery-in-late, 1)) * 12px));
 }
 
 /* ============ COLUNAS (posições escritas pelo GallerySection.tsx) ============ */
@@ -94,6 +120,7 @@
   left: 0;
   width: 100%;
   aspect-ratio: 3 / 4;
+  border-radius: clamp(14px, 1.5vw, 24px);
   overflow: hidden;
   background-color: #ebe3ce;
   will-change: transform;
@@ -108,14 +135,14 @@
   -webkit-user-drag: none;
 }
 
-/* ============ DEGRADÊ DA BASE (sobe no fim da rolagem, some ao abrir) ============ */
+/* ============ DEGRADÊ DA BASE (sobe na chegada da seção, some ao abrir) ============ */
 .rv-gallery__veil {
   position: absolute;
   z-index: 3;
   left: 0;
   right: 0;
   bottom: -1px;
-  height: 62%;
+  height: 50%;
   pointer-events: none;
   transform: translate3d(0, 100%, 0);
   will-change: transform, opacity;
@@ -151,27 +178,18 @@
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
-  color: #fff7f0;
-  background-color: #382718;
+  color: #382718;
+  background-color: #fff7f0;
   box-shadow: 0 10px 30px rgba(36, 24, 14, 0.28);
   cursor: pointer;
   transition:
-    background-color 0.4s ease,
-    color 0.4s ease;
+    background-color 0.25s ease,
+    color 0.25s ease;
 }
 
 .rv-gallery__toggle:hover {
-  background-color: #405e38;
-}
-
-/* Com a galeria aberta o botão fica claro, para destacar sobre as fotos */
-.rv-gallery__stage[data-open] .rv-gallery__toggle {
-  color: #382718;
-  background-color: #fff7f0;
-}
-
-.rv-gallery__stage[data-open] .rv-gallery__toggle:hover {
-  background-color: #ebe3ce;
+  color: #fff7f0;
+  background-color: #382718;
 }
 
 .rv-gallery__toggle:focus-visible {
@@ -187,11 +205,21 @@ html.rv-gallery-open .home__scrollbar {
   pointer-events: none;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .rv-gallery__word,
+  .rv-gallery__caption {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+
 @media (max-width: 767px) {
   .rv-gallery__intro {
     left: 20px;
     right: 20px;
     flex-direction: column;
+    align-items: flex-start;
     gap: 14px;
   }
 
