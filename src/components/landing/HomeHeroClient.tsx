@@ -14,6 +14,7 @@ import { HeroVideo } from "./ui/HeroVideo";
 import { Preloader } from "./ui/Preloader";
 import { ServicesConsultationSection } from "./sections/ServicesConsultationSection";
 import { ProfessionalsSection } from "./sections/ProfessionalsSection";
+import { GallerySection } from "./sections/GallerySection";
 
 const NAV_LINKS = [
   { label: "Home", href: "#home" },
@@ -1070,6 +1071,9 @@ export function HomeHeroClient() {
 
       {/* ─── SESSÃO 4: NOSSAS PROFISSIONAIS (CLINGR LEFT-SHIFT + CARDS) ─── */}
       <ProfessionalsSection />
+
+      {/* ─── SESSÃO 5: GALERIA (COLUNAS EM MOSAICO + MODO LIVRE) ─── */}
+      <GallerySection />
 
       {/* Barra de rolagem customizada — apenas pill branca em efeito glass */}
       <GlassScrollbar />
