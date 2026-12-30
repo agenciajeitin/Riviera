@@ -12,10 +12,11 @@ const ROWS = GALLERY_COLUMNS[0].length;
 const CENTER_COL = 2;
 
 /* Por coluna: altura inicial (fração da tela), sentido (-1 sobe, 1 desce) e velocidade */
-const ANCHOR = [0.2, 0.5, 0.36, 0.57, 0.2, 0.42];
+const ANCHOR = [0.22, 0.55, 0.4, 0.62, 0.22, 0.46];
 const DIR = [-1, 1, -1, 1, -1, 1];
 const SPEED = [1, 0.82, 1.08, 0.9, 0.86, 1.04];
 
+const SCROLL_LIFT = 0.09; // parte do mosaico formada só com o scroll; o resto acontece ao abrir
 const RISE = 0.85; // quanto sobem as colunas pares até formar o mosaico (em telas)
 const FALL = 0.4; // quanto descem as ímpares
 const SIDE_SHIFT = 0.35; // deslocamento lateral durante a formação (em colunas)
@@ -53,6 +54,7 @@ export function GallerySection() {
     dragging: false,
     vw: 0,
     vh: 0,
+    pad: 0,
     colW: 0,
     colStep: 0,
     rowStep: 0,
@@ -64,7 +66,10 @@ export function GallerySection() {
     const m = motion.current;
     m.vw = stage.clientWidth;
     m.vh = stage.clientHeight;
-    const gap = m.vw < 768 ? 6 : 8;
+    m.pad = sectionRef.current
+      ? parseFloat(getComputedStyle(sectionRef.current).paddingTop) || 0
+      : 0;
+    const gap = m.vw < 768 ? 8 : 12;
     const share = m.vw < 600 ? 0.56 : m.vw < 1000 ? 0.36 : 0.262;
     // O mínimo pela altura garante que 5 fotos sempre cubram a tela em loop
     m.colW = Math.round(Math.max(m.vw * share, m.vh * 0.2));
@@ -79,9 +84,11 @@ export function GallerySection() {
     if (!section || !m.vw) return;
 
     const rect = section.getBoundingClientRect();
-    const travel = Math.max(1, rect.height - m.vh);
-    const scrolled = clamp01(-rect.top / (travel * 0.88));
-    const lift = scrolled + (1 - scrolled) * m.openAmt;
+    const stageTop = rect.top + m.pad;
+    const travel = Math.max(1, rect.height - m.pad - m.vh);
+    const scrolled = clamp01(-stageTop / (travel * 0.88));
+    const scrollLift = scrolled * SCROLL_LIFT;
+    const lift = scrollLift + (1 - scrollLift) * m.openAmt;
 
     const cycleX = COLS * m.colStep;
     const shiftX = m.pan + m.cursor - lift * SIDE_SHIFT * m.colStep;
@@ -96,7 +103,7 @@ export function GallerySection() {
       const base =
         anchor + (DIR[c] < 0 ? -RISE : FALL) * lift * m.vh + m.offsets[c];
       // As fotos acima da primeira ficam guardadas fora da tela e descem ao formar o mosaico
-      const hidden = (1 - lift) * (anchor + m.vh * 0.15);
+      const hidden = (1 - lift) * (anchor + m.vh * 0.35);
       const first = Math.floor(-base / m.rowStep);
       for (let n = 0; n < ROWS; n++) {
         const k = first + n;
@@ -108,13 +115,20 @@ export function GallerySection() {
     }
 
     if (wordRef.current) {
-      wordRef.current.style.transform = `translate3d(0,${(-lift * 0.08 * m.vh).toFixed(2)}px,0)`;
+      // Chegada: título e, logo depois, legenda saem do blur conforme a seção sobe
+      const arrive = (from: number, to: number) => {
+        const t = clamp01((from - stageTop / m.vh) / (from - to));
+        return (1 - (1 - t) ** 2).toFixed(3);
+      };
+      wordRef.current.style.setProperty("--rv-gallery-in", arrive(0.86, 0.2));
+      wordRef.current.style.setProperty("--rv-gallery-in-late", arrive(0.58, 0.08));
+      wordRef.current.style.transform = `translate3d(0,${(-m.openAmt * 0.08 * m.vh).toFixed(2)}px,0)`;
       wordRef.current.style.opacity = String(1 - clamp01((lift - 0.55) / 0.3));
     }
 
-    // Degradê claro: sobe da base no fim da rolagem e se dissolve ao abrir a galeria
+    // Degradê claro: sobe da base enquanto a seção se encaixa na tela e se dissolve ao abrir a galeria
     if (veilRef.current) {
-      const t = clamp01((scrolled - 0.45) / 0.55);
+      const t = clamp01(1 - stageTop / (m.vh * 0.45));
       const rise = t * t * (3 - 2 * t);
       veilRef.current.style.transform = `translate3d(0,${((1 - rise) * 100).toFixed(2)}%,0)`;
       veilRef.current.style.opacity = (1 - m.openAmt).toFixed(3);
@@ -224,8 +238,9 @@ export function GallerySection() {
     m.panTarget = m.pan;
 
     // Encaixa a seção na tela caso o clique aconteça com ela ainda entrando ou saindo
-    const top = section.getBoundingClientRect().top + window.scrollY;
-    const y = Math.min(Math.max(window.scrollY, top), top + section.offsetHeight - m.vh);
+    const start = section.getBoundingClientRect().top + window.scrollY;
+    const top = start + m.pad;
+    const y = Math.min(Math.max(window.scrollY, top), start + section.offsetHeight - m.vh);
     const page = { y: window.scrollY };
     if (Math.abs(y - page.y) > 1) {
       gsap.to(page, {

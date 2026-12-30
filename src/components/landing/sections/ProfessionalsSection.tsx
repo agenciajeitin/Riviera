@@ -298,6 +298,93 @@ export function ProfessionalsSection() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [cardsVisible, setCardsVisible] = useState(false);
   const [isDesktopLayout, setIsDesktopLayout] = useState(true);
+  const exitVeilRef = useRef<HTMLDivElement | null>(null);
+  const exitEdgeRef = useRef<HTMLDivElement | null>(null);
+
+  // Saída para a galeria: um degradê claro sobe da base e dissolve a seção no fundo dela
+  useEffect(() => {
+    const section = sectionRef.current;
+    const sentinel = sentinelRef.current;
+    const veil = exitVeilRef.current;
+    const edge = exitEdgeRef.current;
+    if (!section || !sentinel || !veil) return;
+
+    const VEIL_H = 1.5; // altura do degradê em telas (igual ao CSS)
+    const desktop = window.matchMedia("(min-width: 992px)");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const cards = section.querySelector<HTMLElement>(".rv-team__cards-col");
+    // Só o miolo do título: o GSAP já controla o elemento de fora
+    const title = section.querySelector<HTMLElement>(".rv-team__title-front .rv-team__title");
+    const photos = Array.from(section.querySelectorAll<HTMLElement>(".rv-team__media"));
+
+    /* Trecho do scroll entre "from" e "to", suavizado (0 a 1) */
+    const phase = (progress: number, from: number, to: number) => {
+      const t = Math.min(1, Math.max(0, (progress - from) / (to - from)));
+      return t * t * (3 - 2 * t);
+    };
+    const leave = (el: HTMLElement | null, amount: number, x: number, y: number, blur: number) => {
+      if (!el) return;
+      const idle = amount === 0;
+      el.style.transform = idle
+        ? ""
+        : `translate3d(${(x * amount).toFixed(1)}px,${(y * amount).toFixed(1)}px,0)`;
+      el.style.opacity = idle ? "" : (1 - amount).toFixed(3);
+      el.style.filter = idle ? "" : `blur(${(blur * amount).toFixed(1)}px)`;
+      el.style.visibility = amount === 1 ? "hidden" : "";
+    };
+
+    // Celular: o degradê sobe da base neste trecho
+    const START = 0.58;
+    const END = 0.92;
+    // Computador: a foto perde a opacidade junto com a saída do card, com a seção parada
+    const FADE_START = 0.16;
+    const FADE_END = 0.5;
+    const update = () => {
+      // 0 quando a saída começa, 1 quando a galeria encaixa na tela
+      const vh = window.innerHeight;
+      const bottom = sentinel.getBoundingClientRect().bottom;
+      const progress = Math.min(1, Math.max(0, 1 - bottom / vh));
+      const animate = desktop.matches;
+      const move = reduced.matches ? 0 : 1; // sem deslocamento nem blur se o sistema pedir
+      const fade = animate ? phase(progress, FADE_START, FADE_END) : 0;
+      const climb = 0.7 * phase(progress, START, END); // em telas
+      if (animate) {
+        // Fundo claro cobrindo a seção inteira: equivale à foto ficando transparente
+        veil.style.transform = "none";
+        veil.style.opacity = fade.toFixed(3);
+      } else {
+        veil.style.transform = `translate3d(0,${((1 - climb / VEIL_H) * 100).toFixed(2)}%,0)`;
+        veil.style.opacity = "";
+      }
+      // Antes disso, só uma faixa fina na base suaviza o encontro com o fundo claro
+      if (edge) edge.style.opacity = Math.min(1, progress / 0.08).toFixed(3);
+
+      // Card sai pela direita e título desce em blur; depois só a foto fica, desfocando
+      const vw = window.innerWidth;
+      leave(cards, animate ? phase(progress, 0.06, 0.4) : 0, vw * 0.16 * move, 0, 14 * move);
+      leave(title, animate ? phase(progress, 0.02, 0.24) : 0, 0, vh * 0.07 * move, 16 * move);
+      const photoBlur = animate ? 18 * move * phase(progress, FADE_START, FADE_END) : 0;
+      photos.forEach((photo) => {
+        photo.style.filter = photoBlur ? `blur(${photoBlur.toFixed(1)}px)` : "";
+      });
+
+      // Navbar troca para texto escuro quando o fundo claro chega até ela
+      const covered = animate ? fade > 0.5 : 1 - progress - climb + 0.25 <= 0.05;
+      if (sentinel.classList.contains("nav--dark") !== covered) {
+        sentinel.classList.toggle("nav--dark", covered);
+        sentinel.classList.toggle("nav--light", !covered);
+        window.dispatchEvent(new Event("riviera:nav-sync"));
+      }
+    };
+
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -347,8 +434,8 @@ export function ProfessionalsSection() {
         const vw = window.innerWidth;
         const vh = window.innerHeight;
         const cardCol = stage.querySelector<HTMLElement>(".rv-team__cards-col");
-        const cardRect = cardCol?.getBoundingClientRect();
-        const cardLeft = cardRect ? cardRect.left : vw * 0.5;
+        // offsetLeft ignora o deslocamento da animação de saída do card
+        const cardLeft = cardCol ? cardCol.offsetLeft : vw * 0.5;
 
         const leftPadding = Math.max(28, Math.min(84, vw * 0.05));
         const availableLeftW = Math.max(300, cardLeft - leftPadding - 24);
@@ -814,6 +901,9 @@ export function ProfessionalsSection() {
             </div>
           ))}
         </div>
+
+        <div ref={exitEdgeRef} className="rv-team__exit-edge" aria-hidden="true" />
+        <div ref={exitVeilRef} className="rv-team__exit-veil" aria-hidden="true" />
       </div>
     </section>
   );
