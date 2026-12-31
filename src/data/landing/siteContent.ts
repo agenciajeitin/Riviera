@@ -92,13 +92,13 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
       {
         eyebrow: "NANOPLASTIA",
         summary: "Organic smoothing for 100% straight, frizz-free hair even air-dried.",
-        photo: { src: "/img/edited-4-1-1-a9598d.png", alt: "Nanoplastia smoothing ritual" },
+        photo: { src: "/img/landing/card-nanoplastia.webp", alt: "Nanoplastia smoothing ritual" },
       },
       {
         eyebrow: "HUMIDITY SHIELD",
         summary: "Custom formulas built to hold sleekness through Sydney's coastal air.",
         photo: {
-          src: "/img/cosmetic-oil-transparent-bottle-with-stone-2-1-a9599a.png",
+          src: "/img/landing/card-humidity.webp",
           alt: "Botanical smoothing serum",
         },
       },
@@ -106,7 +106,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
         eyebrow: "EFFORTLESS ROUTINE",
         summary: "Wash, dry naturally, and step out with glossy, salon-smooth hair.",
         photo: {
-          src: "/img/woman-getting-back-massage-from-masseur-1-1-1-a95998.png",
+          src: "/img/landing/card-routine.webp",
           alt: "Riviera Beauty wellness experience",
         },
       },
@@ -132,7 +132,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
         eyebrow: "GROUP BOOKING",
         summary: "Book treatments together with friends or family in one session.",
         photo: {
-          src: "/img/edited-4-1-1-a9598d.png",
+          src: "/img/landing/card-nanoplastia.webp",
           alt: "Group booking treatments at Riviera Beauty",
         },
       },
@@ -140,7 +140,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
         eyebrow: "GIFT CARD",
         summary: "Give a Riviera Beauty ritual with instant digital delivery.",
         photo: {
-          src: "/img/cosmetic-oil-transparent-bottle-with-stone-2-1-a9599a.png",
+          src: "/img/landing/card-humidity.webp",
           alt: "Riviera Beauty digital gift card",
         },
       },

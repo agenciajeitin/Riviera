@@ -20,7 +20,7 @@ const ServiceConsultationWindow = dynamic(loadConsultationWindow, {
   ssr: false,
 });
 
-const THREE_WOMEN_IMG = "/img/Three_women_posing_for_portrait_b7d53024.png";
+const THREE_WOMEN_IMG = "/img/landing/services-women.webp";
 
 // Destino dos cards Group Booking e Gift Card; textos e fotos em siteContent.ts
 const STACK_CARD_LINKS = ["#gift-booking", "#gift-booking"];
@@ -51,6 +51,15 @@ export function ServicesConsultationSection() {
     const sheet = sheetRef.current;
     if (!section || !sheet) return;
 
+    // Seção mais alta que a tela: trava só quando a base dela chega
+    const syncHoldTop = () => {
+      const extra = Math.min(0, window.innerHeight - section.offsetHeight);
+      section.style.setProperty("--srv-hold-top", `${extra}px`);
+    };
+    syncHoldTop();
+    const holdObserver = new ResizeObserver(syncHoldTop);
+    holdObserver.observe(section);
+
     const prefersReduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -59,7 +68,7 @@ export function ServicesConsultationSection() {
       sheet.style.left = "0px";
       sheet.style.right = "0px";
       sheet.style.borderRadius = "0px";
-      return;
+      return () => holdObserver.disconnect();
     }
 
     gsap.registerPlugin(ScrollTrigger);
@@ -99,7 +108,6 @@ export function ServicesConsultationSection() {
           opacity: 0,
           y: 26,
           scale: 0.985,
-          filter: "blur(3px) drop-shadow(0 28px 56px rgba(56, 39, 24, 0.18))",
         });
       }
 
@@ -171,10 +179,8 @@ export function ServicesConsultationSection() {
             opacity: 1,
             y: 0,
             scale: 1,
-            filter: "blur(0px) drop-shadow(0 28px 56px rgba(56, 39, 24, 0.18))",
             duration: 1.4,
             ease: "power2.out",
-            clearProps: "filter",
           },
           0.18
         );
@@ -235,6 +241,7 @@ export function ServicesConsultationSection() {
 
     return () => {
       cancelled = true;
+      holdObserver.disconnect();
       splits.forEach((s) => s.revert());
       if (sheet) {
         sheet.style.left = "";
@@ -247,7 +254,9 @@ export function ServicesConsultationSection() {
 
   return (
     <>
-      <section ref={sectionRef} id="services" className="rv-services section nav--dark">
+      {/* Trilho um pouco mais alto que a seção: ela trava por uma rolagem antes de subir */}
+      <div id="services" className="rv-services-hold">
+      <section ref={sectionRef} className="rv-services section nav--dark">
         {/* Box branco arredondado que cresce suavemente até 100% da tela conforme a rolagem */}
         <div ref={sheetRef} className="rv-services__sheet" aria-hidden="true">
           <svg
@@ -323,6 +332,7 @@ export function ServicesConsultationSection() {
               src={THREE_WOMEN_IMG}
               alt="Three women with glossy, smooth, naturally styled hair — Riviera Beauty treatments"
               className="rv-services-stage__portrait"
+              decoding="async"
             />
           </div>
 
@@ -377,6 +387,7 @@ export function ServicesConsultationSection() {
           </div>
         </div>
       </section>
+      </div>
 
       {consultationMounted && (
         <ServiceConsultationWindow

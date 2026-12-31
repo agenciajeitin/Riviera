@@ -58,7 +58,10 @@ function FreshaReviewContent({ review }: FreshaReviewContentProps) {
   );
 }
 
+/** Tempo total de cada comentário: a barra espera o card deslizar e depois enche */
 const REVIEW_AUTOPLAY_MS = 6000;
+const REVIEW_PROGRESS_DELAY_MS = 600;
+const SWIPE_SLOP_PX = 6;
 const REVIEW_LOOP_COPIES = 5;
 const REVIEW_LOOP_MIDDLE = 2;
 
@@ -78,6 +81,7 @@ function SpecialistCard({ specialist, isActive }: SpecialistCardProps) {
   const [reviewJumping, setReviewJumping] = useState(false);
   const [reviewsPaused, setReviewsPaused] = useState(false);
   const swipeStartX = useRef<number | null>(null);
+  const swiped = useRef(false);
   const reviewIndex = ((reviewPos % totalReviews) + totalReviews) % totalReviews;
   const loopedReviews = Array.from({ length: REVIEW_LOOP_COPIES }).flatMap((_, copy) =>
     specialist.reviews.map((review) => ({ review, copy })),
@@ -119,19 +123,28 @@ function SpecialistCard({ specialist, isActive }: SpecialistCardProps) {
     return () => window.cancelAnimationFrame(frame);
   }, [reviewJumping]);
 
-  // Passagem automática dos comentários (apenas enquanto este card está ativo e visível)
-  useEffect(() => {
+  // A barra de progresso comanda a troca: quando ela enche, passa para o próximo.
+  // Assim as duas ficam sempre juntas, inclusive ao pausar e retomar no hover.
+  const handleProgressEnd = () => {
     if (!isActive || reviewsPaused || totalReviews < 2) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setTimeout(() => {
-      setReviewJumping(false);
-      setReviewPos((prev) => Math.min(maxLoopPos, prev + 1));
-    }, REVIEW_AUTOPLAY_MS);
-    return () => window.clearTimeout(timer);
-  }, [isActive, reviewPos, reviewsPaused, totalReviews, maxLoopPos]);
+    handleNextReview();
+  };
 
   const handleSwipeStart = (event: React.PointerEvent<HTMLDivElement>) => {
     swipeStartX.current = event.clientX;
+    swiped.current = false;
+  };
+
+  // Só vira arraste depois de alguns pixels, para o clique nos cards laterais continuar valendo
+  const handleSwipeMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (swipeStartX.current === null || swiped.current) return;
+    if (event.buttons === 0) {
+      swipeStartX.current = null;
+      return;
+    }
+    if (Math.abs(event.clientX - swipeStartX.current) < SWIPE_SLOP_PX) return;
+    swiped.current = true;
+    event.currentTarget.setPointerCapture(event.pointerId);
   };
 
   const handleSwipeEnd = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -141,6 +154,13 @@ function SpecialistCard({ specialist, isActive }: SpecialistCardProps) {
     if (Math.abs(deltaX) < 40) return;
     if (deltaX < 0) handleNextReview();
     else handlePrevReview();
+  };
+
+  // O clique que o navegador dispara ao soltar um arraste não pode trocar o card de novo
+  const handleSwipeClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (!swiped.current) return;
+    swiped.current = false;
+    event.stopPropagation();
   };
 
   return (
@@ -181,7 +201,7 @@ function SpecialistCard({ specialist, isActive }: SpecialistCardProps) {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="rv-team-card__icon-btn"
-                aria-label={`Instagram de ${specialist.name}`}
+                aria-label="Riviera Beauty on Instagram"
                 title="Instagram"
               >
                 <Instagram size={15} aria-hidden="true" />
@@ -207,7 +227,12 @@ function SpecialistCard({ specialist, isActive }: SpecialistCardProps) {
       <div className="rv-team-card__reviews">
         <div
           className={`rv-team-card__reviews-stage${!isActive || reviewsPaused ? " is-paused" : ""}`}
-          style={{ "--rv-team-review-ms": `${REVIEW_AUTOPLAY_MS}ms` } as React.CSSProperties}
+          style={
+            {
+              "--rv-team-review-ms": `${REVIEW_AUTOPLAY_MS - REVIEW_PROGRESS_DELAY_MS}ms`,
+              "--rv-team-review-delay": `${REVIEW_PROGRESS_DELAY_MS}ms`,
+            } as React.CSSProperties
+          }
           onMouseEnter={() => setReviewsPaused(true)}
           onMouseLeave={() => setReviewsPaused(false)}
           onFocus={() => setReviewsPaused(true)}
@@ -217,7 +242,9 @@ function SpecialistCard({ specialist, isActive }: SpecialistCardProps) {
           <div
             className="rv-team-card__reviews-viewport"
             onPointerDown={handleSwipeStart}
+            onPointerMove={handleSwipeMove}
             onPointerUp={handleSwipeEnd}
+            onClickCapture={handleSwipeClick}
             onPointerCancel={() => (swipeStartX.current = null)}
           >
             <div
@@ -250,6 +277,7 @@ function SpecialistCard({ specialist, isActive }: SpecialistCardProps) {
               key={`progress-${reviewIndex}`}
               className="rv-team-review-progress"
               aria-hidden="true"
+              onAnimationEnd={handleProgressEnd}
             />
           </div>
 
@@ -895,9 +923,8 @@ export function ProfessionalsSection() {
               ref={(el) => {
                 cardSlotRefs.current[index] = el;
               }}
-              className={`rv-team__card-slot${
-                cardsVisible && activeIndex === index ? " is-interactive" : ""
-              }`}
+              /* Todos recebem clique: o card da frente cobre os de trás já enquanto sobe */
+              className={`rv-team__card-slot${cardsVisible ? " is-interactive" : ""}`}
               style={{ zIndex: index + 1 }}
             >
               <SpecialistCard

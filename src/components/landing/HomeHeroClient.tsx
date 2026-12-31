@@ -5,7 +5,8 @@ import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import SplitType from "split-type";
-import { ArrowDown, ArrowRight, Type } from "lucide-react";
+import { ArrowDown, ArrowRight } from "lucide-react";
+import { FRESHA_ALL_SERVICES_URL } from "@/data/landing/freshaLinks";
 import { onPageReveal } from "@/lib/animations/preloaderReveal";
 import { destroyLenis, initLenis, scrollToSection } from "@/lib/scroll/lenis";
 import { useSiteContent } from "./SiteContentProvider";
@@ -17,23 +18,45 @@ import { ServicesConsultationSection } from "./sections/ServicesConsultationSect
 import { ProfessionalsSection } from "./sections/ProfessionalsSection";
 import { GoogleReviewsSection } from "./sections/GoogleReviewsSection";
 import { GallerySection } from "./sections/GallerySection";
+import { FooterSection } from "./sections/FooterSection";
 
 const NAV_LINKS = [
   { label: "Home", href: "#home" },
   { label: "About", href: "#about" },
   { label: "Services", href: "#services" },
-  { label: "Contact", href: "#contact" },
+  { label: "Specialists", href: "#professionals" },
+  { label: "Gallery", href: "#gallery" },
 ];
 
 // Foto editorial da fundadora na Sessão 2 (única camada contínua do slot inline até o retrato centralizado)
-const ABOUT_FOUNDER_IMG = "/img/about-founder.jpg";
-const ABOUT_FOUNDER_CUTOUT = "/img/about-founder-cutout.png";
+const ABOUT_FOUNDER_IMG = "/img/landing/about-founder.webp";
+const ABOUT_FOUNDER_CUTOUT = "/img/landing/about-founder-cutout.webp";
 // Ponto focal do rosto/olhos no recorte PNG original (frações da imagem)
 const ABOUT_FOCAL_X = 0.62;
 const ABOUT_FOCAL_Y = 0.21;
 
 // Destino dos cards do canto inferior direito (índice 0 = frente / base); textos e fotos em siteContent.ts
 const STACK_CARD_LINKS = ["#about", "#about", "#about"];
+
+// Fora do componente: quando o navbar muda de estado na rolagem, estas seções não são refeitas junto
+const SECTIONS_BELOW = (
+  <>
+    {/* ─── SESSÃO 3: CONSULTA STEP-BY-STEP DE SERVIÇOS + FRESHA DEEP-LINK ─── */}
+    <ServicesConsultationSection />
+
+    {/* ─── SESSÃO 4: NOSSAS PROFISSIONAIS (CLINGR LEFT-SHIFT + CARDS) ─── */}
+    <ProfessionalsSection />
+
+    {/* ─── SESSÃO 5: GALERIA (COLUNAS EM MOSAICO + MODO LIVRE) ─── */}
+    <GallerySection />
+
+    {/* ─── SESSÃO 6: AVALIAÇÕES DO GOOGLE (CARDS FLUTUANTES + TÍTULO CENTRAL) ─── */}
+    <GoogleReviewsSection />
+
+    {/* ─── RODAPÉ: ENDEREÇO, HORÁRIOS E REDES ─── */}
+    <FooterSection />
+  </>
+);
 
 export function HomeHeroClient() {
   const { header, hero, about } = useSiteContent();
@@ -46,6 +69,7 @@ export function HomeHeroClient() {
   const [stackOpen, setStackOpen] = useState(false);
   const [navCompact, setNavCompact] = useState(false);
   const [navOnLight, setNavOnLight] = useState(false);
+  const [navAway, setNavAway] = useState(false);
 
   const highlightedNav = hoveredNav ?? activeNav;
 
@@ -122,6 +146,12 @@ export function HomeHeroClient() {
       }
       setNavOnLight(isLightSurface);
 
+      // Sai de cena quando o banner final toma a tela e segue oculto até o fim do rodapé
+      const footer = document.querySelector<HTMLElement>(".rv-footer");
+      setNavAway(
+        Boolean(footer) && footer!.getBoundingClientRect().top <= window.innerHeight * 0.3
+      );
+
       // Scroll-spy: atualiza o item ativo conforme a seção visível no terço superior
       const spyLine = window.innerHeight * 0.35;
       let currentSectionHref = "#home";
@@ -130,7 +160,8 @@ export function HomeHeroClient() {
         const el = document.getElementById(id);
         if (!el) continue;
         const rect = el.getBoundingClientRect();
-        if (rect.top <= spyLine && rect.bottom > 80) {
+        // Sem item próprio no menu (avaliações), fica marcada a última seção que passou
+        if (rect.top <= spyLine) {
           currentSectionHref = link.href;
         }
       }
@@ -166,6 +197,7 @@ export function HomeHeroClient() {
     const portraitImg = root.querySelector<HTMLImageElement>(".home__about-portrait-img");
     const aboutArcs = root.querySelector<HTMLElement>(".home__about-arcs");
     const hViewport = root.querySelector<HTMLElement>(".home__about-h-viewport");
+    const hTrack = root.querySelector<HTMLElement>(".home__about-h-track");
     const hPanels = Array.from(root.querySelectorAll<HTMLElement>(".home__about-h-panel"));
     const aboutHeader = root.querySelector<HTMLElement>(".home__about-header");
     const aboutProgressEnter = root.querySelector<HTMLElement>(
@@ -238,16 +270,16 @@ export function HomeHeroClient() {
         parseFloat(window.getComputedStyle(slot).borderTopLeftRadius) || 18;
 
       // Mede a posição real do recorte PNG no estado final (sem transformações de animação ou scroll lateral)
-      const prevScrollLeft = hViewport ? hViewport.scrollLeft : 0;
+      const prevTrackTransform = hTrack ? hTrack.style.transform : "";
       const prevWrapTransform = portraitWrap ? portraitWrap.style.transform : "";
       const prevParallaxTransform = portraitParallax ? portraitParallax.style.transform : "";
-      if (hViewport) hViewport.scrollLeft = 0;
+      if (hTrack) hTrack.style.transform = "none";
       if (portraitWrap) portraitWrap.style.transform = "none";
       if (portraitParallax) portraitParallax.style.transform = "none";
 
       const imgRect = portraitImg.getBoundingClientRect();
 
-      if (hViewport) hViewport.scrollLeft = prevScrollLeft;
+      if (hTrack) hTrack.style.transform = prevTrackTransform;
       if (portraitWrap) portraitWrap.style.transform = prevWrapTransform;
       if (portraitParallax) portraitParallax.style.transform = prevParallaxTransform;
 
@@ -562,6 +594,7 @@ export function HomeHeroClient() {
 
         // 2) Rolagem em fases cadenciadas (3 rolagens na barra do Welcome -> deslize lateral -> 3 rolagens na barra dos textos -> blur/fade-out -> Serviços):
         const panelShiftCount = Math.max(1, hPanels.length - 1);
+        const painters: (() => void)[] = [];
         const horizontalTl = gsap.timeline({
           scrollTrigger: {
             trigger: introSection,
@@ -569,6 +602,13 @@ export function HomeHeroClient() {
             end: "bottom bottom",
             scrub: 0.35,
             invalidateOnRefresh: true,
+            // Página recarregada já rolada: o GSAP posiciona a timeline sem chamar os onUpdate,
+            // então redesenha aqui o que depende deles (painel lateral, textos e barrinha)
+            onRefresh: (self) => {
+              self.getTween()?.kill();
+              horizontalTl.progress(self.progress);
+              painters.forEach((paint) => paint());
+            },
           },
         });
 
@@ -623,17 +663,21 @@ export function HomeHeroClient() {
             );
         }
 
-        if (hViewport && panelShiftCount > 0) {
+        // Por transform: a GPU só move o painel pronto, sem redesenhar a cada quadro
+        if (hViewport && hTrack && panelShiftCount > 0) {
           const scrollState = { x: 0 };
-          horizontalTl.to(
+          const applyTrack = () => {
+            hTrack.style.transform = `translate3d(${(-scrollState.x).toFixed(2)}px, 0, 0)`;
+          };
+          painters.push(applyTrack);
+          horizontalTl.fromTo(
             scrollState,
+            { x: 0 },
             {
               x: () => hViewport.clientWidth * panelShiftCount,
               ease: "none",
               duration: 0.32,
-              onUpdate: () => {
-                hViewport.scrollLeft = scrollState.x;
-              },
+              onUpdate: applyTrack,
             },
             0.28
           );
@@ -663,45 +707,40 @@ export function HomeHeroClient() {
           );
         });
 
-        // Codrops ScrollBlurTypography (Effect 1) determinístico: garante 100% das letras nítidas exatamente ao travar o Slide 2 (t = 0.60)
-        const allStoryChars: HTMLElement[] = [];
+        // Textos nítidos palavra por palavra, 100% legíveis ao travar o Slide 2 (t = 0.60).
+        // Por palavra (e não por letra) são cerca de 6x menos camadas de blur na tela.
+        const storyWords: HTMLElement[] = [];
         storyBlurEls.forEach((el) => {
-          el.classList.add("scroll-blur-text", "scroll-blur-text--effect-1");
-          const split = new SplitType(el, { types: ["words", "chars"] });
+          const split = new SplitType(el, { types: ["words"] });
           storySplits.push(split);
-          if (split.chars) {
-            allStoryChars.push(...split.chars);
-          }
+          if (split.words) storyWords.push(...split.words);
         });
 
-        if (allStoryChars.length > 0) {
+        if (storyWords.length > 0) {
           const blurState = { p: 0 };
-          const totalChars = allStoryChars.length;
           const waveWidth = 0.22;
+          const lastIndex = Math.max(1, storyWords.length - 1);
+          const applied: number[] = new Array(storyWords.length).fill(-1);
 
           const applyStoryBlur = () => {
             const p = Math.min(1, Math.max(0, blurState.p));
-            const denom = Math.max(1, totalChars - 1);
-            for (let i = 0; i < totalChars; i++) {
-              const startAt = (i / denom) * (1 - waveWidth);
-              const local = (p - startAt) / waveWidth;
-              const ch = allStoryChars[i];
-              if (local <= 0) {
-                ch.style.opacity = "0";
-                ch.style.filter = "blur(10px)";
-              } else if (local >= 1) {
-                ch.style.opacity = "1";
-                ch.style.filter = "none";
-              } else {
-                ch.style.opacity = local.toFixed(3);
-                ch.style.filter = `blur(${((1 - local) * 10).toFixed(2)}px)`;
-              }
-            }
+            storyWords.forEach((word, i) => {
+              const startAt = (i / lastIndex) * (1 - waveWidth);
+              const local = Math.min(1, Math.max(0, (p - startAt) / waveWidth));
+              // Só escreve em quem mudou desde o último quadro
+              if (applied[i] === local) return;
+              applied[i] = local;
+              word.style.opacity = local.toFixed(3);
+              word.style.filter =
+                local <= 0 || local >= 1 ? "none" : `blur(${((1 - local) * 8).toFixed(1)}px)`;
+            });
           };
 
           applyStoryBlur();
-          horizontalTl.to(
+          painters.push(applyStoryBlur);
+          horizontalTl.fromTo(
             blurState,
+            { p: 0 },
             {
               p: 1,
               ease: "none",
@@ -785,8 +824,10 @@ export function HomeHeroClient() {
           };
 
           applyAboutBar();
-          horizontalTl.to(
+          painters.push(applyAboutBar);
+          horizontalTl.fromTo(
             barState,
+            { p: 0 },
             {
               p: 1,
               ease: "none",
@@ -817,14 +858,11 @@ export function HomeHeroClient() {
     return () => {
       cancelled = true;
       storySplits.forEach((s) => s.revert());
-      storyBlurEls.forEach((el) =>
-        el.classList.remove("scroll-blur-text", "scroll-blur-text--effect-1")
-      );
       introStage?.classList.remove("is-expand-ready");
       introSection?.classList.remove("nav--light");
       introSection?.classList.add("nav--dark");
       if (expandLayer) expandLayer.style.clipPath = "";
-      if (hViewport) hViewport.scrollLeft = 0;
+      if (hTrack) hTrack.style.transform = "";
       if (portraitWrap) {
         portraitWrap.style.transform = "";
         portraitWrap.style.transformOrigin = "";
@@ -833,6 +871,21 @@ export function HomeHeroClient() {
       ctx.revert();
     };
   }, []);
+
+  // Deixa as fotos grandes prontas logo após o preloader, para não travar quando a rolagem chega nelas
+  useEffect(
+    () =>
+      onPageReveal(() => {
+        window.setTimeout(() => {
+          document
+            .querySelectorAll<HTMLImageElement>(
+              ".home__about-portrait-img, .rv-services-stage__portrait"
+            )
+            .forEach((img) => img.decode().catch(() => {}));
+        }, 1600);
+      }),
+    []
+  );
 
   const handleSmoothScroll = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -856,7 +909,7 @@ export function HomeHeroClient() {
       <header
         className={`home__top${navCompact ? " is-compact" : ""}${
           navOnLight ? " is-on-light" : ""
-        }`}
+        }${navAway ? " is-away" : ""}`}
       >
         <div className="home__top-inner">
           <Link
@@ -907,21 +960,12 @@ export function HomeHeroClient() {
           </nav>
 
           <div className="home__top-actions">
-            <Link
-              href="/fonts"
-              className="home__fonts-link"
-              title="Abrir painel para testar todas as fontes instaladas"
-            >
-              <Type size={13} aria-hidden="true" />
-              <span>Fontes</span>
-            </Link>
-
             <a
-              href="/reference"
+              href={FRESHA_ALL_SERVICES_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="home__cta"
-              title="Abrir site de referência em nova janela"
+              title="Book your appointment on Fresha"
             >
               <span>{header.cta}</span>
               <ArrowRight size={14} aria-hidden="true" />
@@ -1086,7 +1130,7 @@ export function HomeHeroClient() {
               />
             </svg>
 
-            {/* Viewport + trilha de rolagem lateral sem transform (permite mix-blend-mode real com o fundo e círculos) */}
+            {/* Viewport + trilha de rolagem lateral */}
             <div className="home__about-h-viewport">
               <div className="home__about-h-track">
               {/* Painel 1: Selo Top 5 + "Welcome to / Riviera Beauty" + Retrato da fundadora */}
@@ -1116,6 +1160,7 @@ export function HomeHeroClient() {
                       src={ABOUT_FOUNDER_CUTOUT}
                       alt="Founder of Riviera Beauty — over seven years specialising in hair transformations"
                       className="home__about-portrait-img"
+                      decoding="async"
                     />
                   </div>
                 </div>
@@ -1177,17 +1222,7 @@ export function HomeHeroClient() {
         </div>
       </section>
 
-      {/* ─── SESSÃO 3: CONSULTA STEP-BY-STEP DE SERVIÇOS + FRESHA DEEP-LINK ─── */}
-      <ServicesConsultationSection />
-
-      {/* ─── SESSÃO 4: NOSSAS PROFISSIONAIS (CLINGR LEFT-SHIFT + CARDS) ─── */}
-      <ProfessionalsSection />
-
-      {/* ─── SESSÃO 5: GALERIA (COLUNAS EM MOSAICO + MODO LIVRE) ─── */}
-      <GallerySection />
-
-      {/* ─── SESSÃO 6: AVALIAÇÕES DO GOOGLE (CARDS FLUTUANTES + TÍTULO CENTRAL) ─── */}
-      <GoogleReviewsSection />
+      {SECTIONS_BELOW}
 
       {/* Barra de rolagem customizada — apenas pill branca em efeito glass */}
       <GlassScrollbar />

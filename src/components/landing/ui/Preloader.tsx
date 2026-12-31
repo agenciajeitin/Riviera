@@ -18,13 +18,13 @@ const LOADING_CLASS = "rv-preloading";
 const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 
 /*
-  Carrega o vídeo e só resolve quando ele está tocando e com folga à frente.
+  Carrega o vídeo e só resolve quando ele já tocou e tem folga à frente.
   O primeiro play é o que faz o celular começar a baixar; se ainda não houver folga,
   pausa (a imagem estática cobre) até juntar o suficiente e então toca de vez.
   Também libera se o vídeo falhar ou se o aparelho bloquear a reprodução
   (ex.: iPhone em economia de energia), porque aí ele nunca começaria.
 */
-function startHeroVideo(video: HTMLVideoElement): Promise<"playing" | "unavailable"> {
+function startHeroVideo(video: HTMLVideoElement): Promise<"ready" | "unavailable"> {
   return new Promise((resolve) => {
     const events = ["timeupdate", "progress", "canplaythrough", "error"];
 
@@ -40,7 +40,7 @@ function startHeroVideo(video: HTMLVideoElement): Promise<"playing" | "unavailab
       video.play().catch(() => settle("unavailable"));
     };
 
-    const settle = (result: "playing" | "unavailable") => {
+    const settle = (result: "ready" | "unavailable") => {
       events.forEach((name) => video.removeEventListener(name, check));
       window.clearTimeout(stalled);
       window.clearTimeout(holdTimer);
@@ -61,7 +61,7 @@ function startHeroVideo(video: HTMLVideoElement): Promise<"playing" | "unavailab
       if (holding) {
         if (enough) release();
       } else if (ready || enough) {
-        settle("playing");
+        settle("ready");
       } else {
         holding = true;
         video.pause();
@@ -84,9 +84,9 @@ function startHeroVideo(video: HTMLVideoElement): Promise<"playing" | "unavailab
 }
 
 /*
-  Preloader: primeira cena do vídeo rodando atrás de um vidro fosco + logo sendo escrita.
-  A imagem estática só cobre o tempo de carregar o vídeo e some ainda sob o desfoque.
-  Na saída, o vidro perde o desfoque e a logo voa até o navbar, sem cortar o vídeo.
+  Preloader: primeiro quadro do vídeo atrás de um vidro fosco + logo sendo escrita.
+  A imagem estática (igual ao primeiro quadro) cobre enquanto o vídeo carrega.
+  Na saída, o vídeo começa do início, o vidro perde o desfoque e a logo voa até o navbar.
 */
 export function Preloader() {
   // Aparece só no carregamento da página, não ao voltar de outra rota
@@ -134,22 +134,14 @@ export function Preloader() {
       const to = target?.getBoundingClientRect();
 
       root.classList.add("is-leaving");
+      video?.play().catch(() => {});
       tl = gsap.timeline({ onComplete: finish });
 
       // O desfoque diminui de verdade (em vez de o vidro sumir por transparência)
       tl.to(glass, { "--rv-glass-blur": "0px", duration: 1.5, ease: "power2.inOut" }, 0)
         .to(glass, { opacity: 0, duration: 0.7, ease: "power1.inOut" }, 0.8)
-        .to(frame, { autoAlpha: 0, duration: 0.8, ease: "power1.inOut" }, 0)
+        .to(frame, { autoAlpha: 0, duration: 0.35, ease: "none" }, 0.05)
         .call(revealPage, undefined, 0.7);
-      if (video) {
-        tl.fromTo(
-          video,
-          { scale: 1.06 },
-          { scale: 1, duration: 1.5, ease: "power2.inOut", clearProps: "transform" },
-          0
-        );
-      }
-
       if (target && to && to.width > 0) {
         // O navbar ainda está deslocado pela animação de entrada: desconta esse y
         const navY = Number(gsap.getProperty(".home__top", "y")) || 0;
@@ -180,7 +172,10 @@ export function Preloader() {
         reduced || !video
           ? null
           : startHeroVideo(video).then((result) => {
-              if (!cancelled && result === "playing") gsap.to(frame, { autoAlpha: 0, duration: 0.5, ease: "none" });
+              // Volta ao início e espera: a revelação começa sempre na primeira cena, sem corte no meio
+              if (cancelled || result !== "ready") return;
+              video.pause();
+              video.currentTime = 0;
             });
       const fontsReady = Promise.race([document.fonts.ready, wait(FONTS_MAX_WAIT_MS)]);
 

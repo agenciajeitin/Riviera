@@ -201,8 +201,8 @@
   recorte fica com a mesma luz da foto de fundo.
 */
 .rv-team__photo-pan--front {
-  -webkit-mask-image: url("/img/team/professionals-group-cutout.png");
-  mask-image: url("/img/team/professionals-group-cutout.png");
+  -webkit-mask-image: url("/img/team/professionals-group-cutout.webp");
+  mask-image: url("/img/team/professionals-group-cutout.webp");
   -webkit-mask-size: cover;
   mask-size: cover;
   -webkit-mask-position: 50% 0%;
@@ -629,7 +629,7 @@
   gap: clamp(4px, 0.65vh, 6px);
   overflow: hidden;
   color: #fffaf5;
-  background: linear-gradient(145deg, rgba(190, 156, 138, 0.8) 0%, rgba(175, 141, 123, 0.7) 100%);
+  background: linear-gradient(145deg, rgba(135, 99, 79, 0.8) 0%, rgba(122, 88, 70, 0.7) 100%);
   filter: blur(3px);
   opacity: 0.8;
   cursor: pointer;
@@ -642,7 +642,8 @@
 }
 
 .rv-team-card__review-slide.is-active {
-  background: linear-gradient(145deg, #be9c8a 0%, #b18f7d 100%);
+  /* Mínimo de 4.5:1 com o texto claro */
+  background: linear-gradient(145deg, #87634f 0%, #7a5846 100%);
   filter: none;
   opacity: 1;
   cursor: inherit;
@@ -663,7 +664,8 @@
   background: rgba(255, 244, 222, 0.75);
   transform: scaleX(0);
   transform-origin: left center;
-  animation: rv-team-review-progress var(--rv-team-review-ms, 6000ms) linear 0.6s forwards;
+  animation: rv-team-review-progress var(--rv-team-review-ms, 5400ms) linear
+    var(--rv-team-review-delay, 600ms) forwards;
   pointer-events: none;
 }
 
@@ -714,8 +716,12 @@
 
 .rv-team-review__who {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  /* Se o nome for longo demais para a largura, as estrelas descem para baixo dele */
+  flex-wrap: wrap;
+  gap: 2px 8px;
   min-width: 0;
 }
 
@@ -731,6 +737,7 @@
 
 .rv-team-review__stars {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 2px;
   color: #fff4de;
@@ -752,7 +759,7 @@
 
 .rv-team-review__meta {
   margin: 0;
-  color: rgba(255, 250, 245, 0.74);
+  color: rgba(255, 250, 245, 0.92);
   font-family: var(--font-montserrat), "Montserrat", Arial, sans-serif;
   font-size: 10px;
   font-weight: 500;
