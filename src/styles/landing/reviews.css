@@ -12,6 +12,7 @@
   --rv-g-text: #202124;
   --rv-g-muted: #5f6368;
   --rv-g-line: #dadce0;
+  --rv-reviews-px: clamp(18px, 4vw, 64px);
   /* Respiro entre a galeria e as avaliações: nenhum card entra nesta faixa */
   --rv-reviews-gap: clamp(110px, 16vh, 150px);
   position: relative;
@@ -24,7 +25,7 @@
   flex-direction: column;
   align-items: center;
   gap: clamp(44px, 6vw, 64px);
-  padding: calc(var(--rv-reviews-gap) + 24px) clamp(18px, 4vw, 64px) clamp(68px, 10vh, 96px);
+  padding: calc(var(--rv-reviews-gap) + 24px) var(--rv-reviews-px) clamp(68px, 10vh, 96px);
   overflow: hidden;
   isolation: isolate;
 }
@@ -252,6 +253,121 @@
 
 .rv-reviews__google-mark {
   flex: none;
+}
+
+.rv-reviews__mobile-lanes {
+  display: none;
+}
+
+/* ============ CELULAR: 2 LINHAS HORIZONTAIS OPOSTAS LIGADAS AO SCROLL + TEXTO EM 2 LINHAS ============ */
+@media screen and (max-width: 767px) {
+  .rv-reviews {
+    gap: 28px;
+    padding-bottom: 52px;
+  }
+
+  .rv-reviews__marquee {
+    display: none;
+  }
+
+  .rv-reviews__mobile-lanes {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: calc(100% + 2 * var(--rv-reviews-px));
+    margin-inline: calc(-1 * var(--rv-reviews-px));
+  }
+
+  .rv-reviews__mobile-row {
+    width: 100%;
+    overflow: hidden;
+    padding: 8px 0 12px;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .rv-reviews__mobile-track {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 12px;
+    width: max-content;
+    padding-inline: var(--rv-reviews-px);
+  }
+
+  .rv-reviews__mobile-lanes .rv-reviews__card {
+    flex: 0 0 min(74vw, 280px);
+    gap: 10px;
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  .rv-reviews__mobile-lanes .rv-reviews__avatar {
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+  }
+
+  .rv-reviews__mobile-lanes .rv-reviews__author {
+    font-size: 14.5px;
+  }
+
+  /* Comentário limitado a no máximo 2 linhas */
+  .rv-reviews__mobile-lanes .rv-reviews__quote {
+    font-size: 13px;
+    line-height: 1.45;
+    min-height: calc(2 * 1.45em);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .rv-reviews__mobile-lanes .rv-reviews__topic-tag {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+
+  .rv-reviews__mobile-lanes .rv-reviews__google-mark {
+    width: 19px;
+    height: 19px;
+  }
+}
+
+/* Com animação: todos os cards empilhados no mesmo lugar e o JS posiciona cada um no eixo X */
+@media screen and (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .rv-reviews__mobile-track {
+    display: grid;
+    grid-template-columns: min(74vw, 280px);
+    width: 100%;
+    padding-inline: 0;
+  }
+
+  .rv-reviews__mobile-lanes .rv-reviews__card {
+    grid-area: 1 / 1;
+    width: min(74vw, 280px);
+    will-change: transform;
+    backface-visibility: hidden;
+  }
+}
+
+@media screen and (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .rv-reviews__mobile-row {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    touch-action: pan-x pan-y;
+  }
+
+  .rv-reviews__mobile-row::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 /* ============ TABLET E COMPUTADOR: CARDS ESPALHADOS POR CIMA DO FUNDO ============ */

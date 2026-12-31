@@ -8,6 +8,7 @@ import SplitType from "split-type";
 import { ArrowRight } from "lucide-react";
 import { FRESHA_ALL_SERVICES_URL } from "@/data/landing/freshaLinks";
 import { scrollToSection } from "@/lib/scroll/lenis";
+import { HeroCardsCarousel } from "@/components/landing/ui/HeroCardsCarousel";
 import { FreshaLogoSvg } from "@/components/landing/ui/FreshaLogoSvg";
 
 const loadConsultationWindow = () =>
@@ -20,6 +21,11 @@ const ServiceConsultationWindow = dynamic(loadConsultationWindow, {
 });
 
 const THREE_WOMEN_IMG = "/img/landing/services-women.webp";
+
+const TITLE_LINES = [
+  ["Wash,", "dry naturally"],
+  ["and walk out", "the door."],
+];
 
 const SERVICES_STACK_CARDS = [
   {
@@ -60,15 +66,24 @@ export function ServicesConsultationSection() {
     setConsultationOpen(false);
   }, []);
 
+  const handleCardSelect = useCallback(
+    (event: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+      if (!href.startsWith("#")) return;
+      event.preventDefault();
+      scrollToSection(href.slice(1));
+    },
+    []
+  );
+
   useEffect(() => {
     const section = sectionRef.current;
     const sheet = sheetRef.current;
-    if (!section || !sheet) return;
+    const hold = section?.parentElement ?? section;
+    if (!section || !sheet || !hold) return;
 
-    // Seção mais alta que a tela: trava só quando a base dela chega
+    // O CSS decide onde travar: no topo, ou pela base se o conteúdo for mais alto que a tela
     const syncHoldTop = () => {
-      const extra = Math.min(0, window.innerHeight - section.offsetHeight);
-      section.style.setProperty("--srv-hold-top", `${extra}px`);
+      section.style.setProperty("--srv-height", `${section.offsetHeight}px`);
     };
     syncHoldTop();
     const holdObserver = new ResizeObserver(syncHoldTop);
@@ -105,7 +120,7 @@ export function ServicesConsultationSection() {
       const stage = section.querySelector<HTMLElement>(".rv-services-stage");
       const buttons = section.querySelectorAll<HTMLElement>(".rv-services-stage__btn");
       const portrait = section.querySelector<HTMLElement>(".rv-services-stage__portrait");
-      const stack = section.querySelector<HTMLElement>(".rv-services-stack");
+      const stack = section.querySelectorAll<HTMLElement>(".rv-services-stack, .rv-services-cards");
 
       // Estado inicial antes da chegada
       if (allChars.length > 0) {
@@ -114,7 +129,7 @@ export function ServicesConsultationSection() {
       if (buttons.length > 0) {
         gsap.set(buttons, { opacity: 0, y: 14, filter: "blur(5px)" });
       }
-      if (stack) {
+      if (stack.length > 0) {
         gsap.set(stack, { opacity: 0, y: 18, filter: "blur(5px)" });
       }
       if (portrait) {
@@ -155,7 +170,7 @@ export function ServicesConsultationSection() {
         ease: "none",
         onUpdate: applySheetFrame,
         scrollTrigger: {
-          trigger: section,
+          trigger: hold,
           start: "top 95%",
           end: "top 10%",
           scrub: 0.35,
@@ -164,7 +179,8 @@ export function ServicesConsultationSection() {
         },
       });
 
-      // 2) Coreografia de entrada em disparo único: título cadenciado (~2s) + chegada leve da foto + botões só após o título completar
+      // 2) Coreografia de entrada em disparo único: no celular os botões/cards chegam mais rápido
+      const isMobile = window.matchMedia("(max-width: 767px)").matches;
       const revealTl = gsap.timeline({
         paused: true,
         defaults: { ease: "power3.out" },
@@ -177,8 +193,8 @@ export function ServicesConsultationSection() {
             opacity: 1,
             y: 0,
             filter: "blur(0px)",
-            duration: 1.05,
-            stagger: { amount: 0.95, from: "start" },
+            duration: isMobile ? 0.72 : 1.05,
+            stagger: { amount: isMobile ? 0.45 : 0.95, from: "start" },
             ease: "power2.out",
             clearProps: "filter",
           },
@@ -193,10 +209,10 @@ export function ServicesConsultationSection() {
             opacity: 1,
             y: 0,
             scale: 1,
-            duration: 1.4,
+            duration: isMobile ? 0.95 : 1.4,
             ease: "power2.out",
           },
-          0.18
+          0.14
         );
       }
 
@@ -207,30 +223,30 @@ export function ServicesConsultationSection() {
             opacity: 1,
             y: 0,
             filter: "blur(0px)",
-            duration: 0.68,
-            stagger: 0.1,
+            duration: 0.62,
+            stagger: 0.08,
             clearProps: "filter",
           },
-          1.92
+          isMobile ? 0.68 : 1.92
         );
       }
 
-      if (stack) {
+      if (stack.length > 0) {
         revealTl.to(
           stack,
           {
             opacity: 1,
             y: 0,
             filter: "blur(0px)",
-            duration: 0.72,
+            duration: 0.65,
             clearProps: "filter",
           },
-          2.08
+          isMobile ? 0.82 : 2.08
         );
       }
 
       const revealTrigger = ScrollTrigger.create({
-        trigger: section,
+        trigger: hold,
         start: "top 72%",
         once: true,
         onEnter: () => revealTl.play(),
@@ -238,7 +254,7 @@ export function ServicesConsultationSection() {
 
       if (
         revealTrigger.progress > 0 ||
-        window.scrollY > section.offsetTop - window.innerHeight * 0.72
+        window.scrollY > hold.offsetTop - window.innerHeight * 0.72
       ) {
         revealTl.play();
       }
@@ -306,12 +322,19 @@ export function ServicesConsultationSection() {
         <div className="rv-services-stage">
           <div className="rv-services-stage__header">
             <h2 className="rv-services-stage__title">
-              <span className="rv-services-stage__title-line rv-services-stage__blur-text">
-                Wash, dry naturally
-              </span>
-              <span className="rv-services-stage__title-line rv-services-stage__blur-text">
-                and walk out the door.
-              </span>
+              {/* No desktop são 2 linhas; no celular cada parte vira uma linha, com o texto maior */}
+              {TITLE_LINES.map((parts) => (
+                <span key={parts[0]} className="rv-services-stage__title-line">
+                  {parts.map((part, index) => (
+                    <React.Fragment key={part}>
+                      {index > 0 && " "}
+                      <span className="rv-services-stage__title-part rv-services-stage__blur-text">
+                        {part}
+                      </span>
+                    </React.Fragment>
+                  ))}{" "}
+                </span>
+              ))}
             </h2>
 
             <div className="rv-services-stage__actions">
@@ -348,6 +371,16 @@ export function ServicesConsultationSection() {
             />
           </div>
 
+          {/* Celular: os mesmos cards em rolagem horizontal */}
+          <div className="rv-services-cards">
+            <HeroCardsCarousel
+              cards={SERVICES_STACK_CARDS}
+              label="Group booking and gift cards"
+              tone="olive"
+              onSelect={handleCardSelect}
+            />
+          </div>
+
           {/* Pilha de cards expansível no canto inferior direito — Group Booking + Gift Card */}
           <div
             className={`rv-services-stack${stackOpen ? " is-expanded" : ""}`}
@@ -372,15 +405,7 @@ export function ServicesConsultationSection() {
                     setStackOpen(true);
                     return;
                   }
-                  if (card.href.startsWith("#")) {
-                    const id = card.href.slice(1);
-                    if (document.getElementById(id)) {
-                      e.preventDefault();
-                      scrollToSection(id);
-                    } else {
-                      e.preventDefault();
-                    }
-                  }
+                  handleCardSelect(e, card.href);
                 }}
               >
                 <div className="rv-services-stack__media">

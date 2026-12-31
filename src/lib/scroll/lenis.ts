@@ -79,6 +79,15 @@ export function scrollToImmediate(top: number): void {
   window.scrollTo({ top, behavior: "auto" });
 }
 
+/** Rolagem curta e suave até uma posição exata (encaixe de seção) */
+export function scrollToOffset(top: number, duration = 0.7): void {
+  if (lenisInstance) {
+    lenisInstance.scrollTo(top, { duration });
+    return;
+  }
+  window.scrollTo({ top, behavior: "auto" });
+}
+
 export function scrollToSection(sectionId: string): void {
   const reduced = prefersReducedMotion();
   const nativeBehavior: ScrollBehavior = reduced ? "auto" : "smooth";

@@ -18,6 +18,7 @@ import {
   TeamFreshaReview,
   TeamSpecialist,
 } from "@/data/landing/rivieraTeam";
+import { scrollToOffset } from "@/lib/scroll/lenis";
 import "@/styles/landing/professionals.css";
 
 interface FreshaReviewContentProps {
@@ -326,8 +327,150 @@ export function ProfessionalsSection() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [cardsVisible, setCardsVisible] = useState(false);
   const [isDesktopLayout, setIsDesktopLayout] = useState(true);
+  // Celular: os cards ficam presos na tela e passam para o lado com a rolagem. Fora dele, null
+  const cardsRailRef = useRef<HTMLDivElement | null>(null);
+  const cardsHoldRef = useRef<HTMLDivElement | null>(null);
+  const goToCardRef = useRef<((index: number) => void) | null>(null);
+  const [phoneIndex, setPhoneIndex] = useState<number | null>(null);
   const exitVeilRef = useRef<HTMLDivElement | null>(null);
   const exitEdgeRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const rail = cardsRailRef.current;
+    const hold = cardsHoldRef.current;
+    if (!rail || !hold) return;
+    const phone = window.matchMedia("(max-width: 767px)");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const last = RIVIERA_SPECIALISTS.length - 1;
+    const REST = 0.4; // parte do trecho de cada card em que ele fica parado no meio
+    const SETTLE_MS = 140;
+    const SWIPE_PX = 40;
+
+    const state = { pos: 0 };
+    let target = 0;
+    let touching = false;
+    let settle = 0;
+    let swipe: { x: number; y: number } | null = null;
+
+    const paint = () => {
+      const slot = rail.firstElementChild as HTMLElement | null;
+      if (!slot) return;
+      const step = slot.offsetWidth + (parseFloat(getComputedStyle(rail).columnGap) || 0);
+      rail.style.setProperty("--rv-team-rail-x", `${(-state.pos * step).toFixed(1)}px`);
+      setPhoneIndex(Math.round(state.pos));
+    };
+
+    const moveTo = (pos: number, instant = false) => {
+      if (pos === target && !instant) return;
+      target = pos;
+      gsap.to(state, {
+        pos,
+        duration: instant || reduced.matches ? 0 : 0.45,
+        ease: "power3.out",
+        overwrite: true,
+        onUpdate: paint,
+        onComplete: paint,
+      });
+    };
+
+    /* Quanto da rolagem extra já passou desde que os cards prenderam na tela (px) */
+    const travelled = () => {
+      const { top, marginBottom } = getComputedStyle(rail);
+      const natural = hold.getBoundingClientRect().top - parseFloat(marginBottom) - rail.offsetHeight;
+      return parseFloat(top) - natural;
+    };
+
+    /* Rolagem -> posição: cada card tem um trecho parado, e entre eles acontece a passagem */
+    const position = () => {
+      const progress = Math.min(1, Math.max(0, travelled() / hold.offsetHeight));
+      const raw = progress * (last + 1) - 0.5; // 0, 1, 2 no meio do trecho de cada card
+      const index = Math.floor(raw);
+      const between = Math.min(1, Math.max(0, (raw - index - REST / 2) / (1 - REST)));
+      return Math.min(last, Math.max(0, index + between));
+    };
+
+    // Parou de rolar entre dois cards: encaixa no mais próximo, sem mexer na página
+    const onSettle = () => {
+      if (!touching && phone.matches) moveTo(Math.round(position()));
+    };
+    const queueSettle = () => {
+      window.clearTimeout(settle);
+      settle = window.setTimeout(onSettle, SETTLE_MS);
+    };
+
+    const onScroll = () => {
+      if (!phone.matches) return;
+      moveTo(position());
+      queueSettle();
+    };
+
+    goToCardRef.current = (index) => {
+      if (index < 0 || index > last) return;
+      const offset = ((index + 0.5) / (last + 1)) * hold.offsetHeight;
+      scrollToOffset(window.scrollY + offset - travelled());
+    };
+
+    // Arrastar o card para o lado também passa: leva a rolagem até o vizinho
+    const onTouchStart = (event: TouchEvent) => {
+      touching = true;
+      const onReviews =
+        event.target instanceof Element &&
+        event.target.closest(".rv-team-card__reviews-viewport") !== null;
+      swipe =
+        onReviews || event.touches.length > 1
+          ? null
+          : { x: event.touches[0].clientX, y: event.touches[0].clientY };
+    };
+    const onTouchEnd = (event: TouchEvent) => {
+      touching = event.touches.length > 0;
+      queueSettle();
+      const start = swipe;
+      swipe = null;
+      const end = event.changedTouches[0];
+      if (!start || !end || event.type === "touchcancel" || !phone.matches) return;
+      const dx = end.clientX - start.x;
+      if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) < 1.5 * Math.abs(end.clientY - start.y)) return;
+      if (!rail.contains(event.target as Node)) return;
+      goToCardRef.current?.(Math.round(target) + (dx < 0 ? 1 : -1));
+    };
+
+    const layout = () => {
+      if (!phone.matches) {
+        setPhoneIndex(null);
+        return;
+      }
+      rail.style.setProperty("--rv-team-rail-h", `${rail.offsetHeight}px`);
+      moveTo(Math.round(position()), true);
+    };
+
+    layout();
+    const resize = new ResizeObserver(layout);
+    resize.observe(rail);
+    phone.addEventListener("change", layout);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("touchcancel", onTouchEnd, { passive: true });
+    return () => {
+      window.clearTimeout(settle);
+      gsap.killTweensOf(state);
+      goToCardRef.current = null;
+      resize.disconnect();
+      phone.removeEventListener("change", layout);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("touchcancel", onTouchEnd);
+    };
+  }, []);
+
+  // Toque na ponta de um card vizinho: traz ele para o meio em vez de abrir os links
+  const handleCardPeek = (event: React.MouseEvent<HTMLDivElement>, index: number) => {
+    if (phoneIndex === null || phoneIndex === index) return;
+    event.preventDefault();
+    event.stopPropagation();
+    goToCardRef.current?.(index);
+  };
 
   // Saída para a galeria: um degradê claro sobe da base e dissolve a seção no fundo dela
   useEffect(() => {
@@ -449,6 +592,48 @@ export function ProfessionalsSection() {
     mm.add("(max-width: 991px)", () => {
       setIsDesktopLayout(false);
       setCardsVisible(true);
+
+      // Mesmo efeito do desktop: o título entra em blur e, ao rolar, desce por trás das especialistas
+      const lines = header.querySelectorAll<HTMLElement>(".rv-team__title-line");
+      gsap.set(header, { xPercent: -50, x: 0, y: 0 });
+      const entrance = gsap.fromTo(
+        lines,
+        { opacity: 0, y: 24, filter: "blur(12px)" },
+        {
+          opacity: 1,
+          y: 0,
+          filter: "blur(0px)",
+          duration: 0.95,
+          stagger: 0.14,
+          ease: "power3.out",
+          clearProps: "filter",
+          scrollTrigger: {
+            trigger: sentinel,
+            start: "top 48%",
+            toggleActions: "play none none reverse",
+          },
+        }
+      );
+
+      const descent = gsap.timeline({
+        scrollTrigger: {
+          trigger: sentinel,
+          start: "top top",
+          end: () => `+=${window.innerHeight * 0.5}`,
+          scrub: 0.35,
+          invalidateOnRefresh: true,
+        },
+      });
+      descent
+        .to(header, { y: () => window.innerHeight * 0.42, ease: "none", duration: 1 }, 0)
+        .to(header, { opacity: 0, filter: "blur(14px)", ease: "power1.in", duration: 0.6 }, 0.4);
+
+      return () => {
+        entrance.scrollTrigger?.kill();
+        entrance.kill();
+        descent.scrollTrigger?.kill();
+        descent.kill();
+      };
     });
 
     mm.add("(min-width: 992px)", () => {
@@ -910,7 +1095,7 @@ export function ProfessionalsSection() {
         </div>
 
         {/* Coluna direita com pilha de cards (com margem de segurança abaixo do navbar) */}
-        <div className="rv-team__cards-col">
+        <div ref={cardsRailRef} className="rv-team__cards-col">
           {RIVIERA_SPECIALISTS.map((specialist, index) => (
             <div
               key={specialist.id}
@@ -918,16 +1103,25 @@ export function ProfessionalsSection() {
                 cardSlotRefs.current[index] = el;
               }}
               /* Todos recebem clique: o card da frente cobre os de trás já enquanto sobe */
-              className={`rv-team__card-slot${cardsVisible ? " is-interactive" : ""}`}
+              className={`rv-team__card-slot${cardsVisible ? " is-interactive" : ""}${
+                phoneIndex !== null && phoneIndex !== index ? " is-aside" : ""
+              }`}
               style={{ zIndex: index + 1 }}
+              onClickCapture={(event) => handleCardPeek(event, index)}
             >
               <SpecialistCard
                 specialist={specialist}
-                isActive={!isDesktopLayout || (cardsVisible && activeIndex === index)}
+                isActive={
+                  phoneIndex !== null
+                    ? phoneIndex === index
+                    : !isDesktopLayout || (cardsVisible && activeIndex === index)
+                }
               />
             </div>
           ))}
         </div>
+        {/* Celular: rolagem extra em que os cards ficam presos na tela */}
+        <div ref={cardsHoldRef} className="rv-team__cards-hold" aria-hidden="true" />
 
         <div ref={exitEdgeRef} className="rv-team__exit-edge" aria-hidden="true" />
         <div ref={exitVeilRef} className="rv-team__exit-veil" aria-hidden="true" />

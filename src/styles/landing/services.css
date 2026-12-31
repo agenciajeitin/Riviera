@@ -40,7 +40,20 @@
 
 .rv-services-hold .rv-services {
   position: sticky;
-  top: var(--srv-hold-top, 0px);
+  top: min(0px, calc(100vh - var(--srv-height, 0px)));
+  top: min(0px, calc(100dvh - var(--srv-height, 0px)));
+}
+
+/* Mantém título, foto e cards dentro da área visível mesmo com a barra do navegador aberta */
+@media screen and (max-width: 767px) {
+  .rv-services {
+    min-height: 100svh;
+    min-height: 100dvh;
+  }
+
+  .rv-services-hold::after {
+    height: 35svh;
+  }
 }
 
 /* Degradê contínuo acima da seção para emendar perfeitamente o fundo #312b1e com o estúdio de About */
@@ -2675,20 +2688,37 @@
   .rv-services-stage {
     padding: 96px 20px 0;
   }
+  .rv-services-stage__title {
+    font-size: min(14.8vw, 9.4svh);
+    line-height: 0.98;
+  }
+  .rv-services-stage__title-part {
+    display: block;
+    white-space: nowrap;
+  }
   .rv-services-stage__actions {
-    width: 100%;
     flex-direction: column;
   }
-  .rv-services-stage__btn {
-    width: 100%;
+  /* A foto cresce até perto dos botões; os ombros das pontas passam da borda da tela */
+  .rv-services-stage__portrait-wrap {
+    flex: 1 1 0;
+    min-height: 160px;
+    width: 100vw;
+    max-width: none;
+    margin-top: 22px;
+    overflow-x: clip;
   }
   .rv-services-stage__portrait {
-    max-height: 38svh;
-  }
-  .rv-services-stack {
-    right: 16px;
-    bottom: 16px;
-    width: min(240px, calc(100% - 32px));
+    position: absolute;
+    /* Centraliza por margem: o transform é da animação de entrada */
+    left: -100vw;
+    right: -100vw;
+    bottom: 0;
+    margin: 0 auto;
+    width: auto;
+    max-width: none;
+    height: min(100% + 46px, 112vw);
+    max-height: none;
   }
   .rv-length-list,
   .rv-returning-row,

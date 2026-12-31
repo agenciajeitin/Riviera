@@ -430,14 +430,30 @@
 }
 
 @media (max-width: 767px) {
-  /* No celular o recuo do navbar apertaria o conteúdo */
+  /* No celular: 1) banner entra, 2) ocupa 100% da tela, 3) rodapé sobe por cima */
   .rv-footer {
     --rv-footer-left: var(--home-px);
     --rv-footer-right: var(--home-px);
+    --rv-footer-hold: 22svh;
+  }
+
+  .rv-footer__banner {
+    height: 100svh;
+    height: 100dvh;
+    padding: 6svh 20px 0;
   }
 
   .rv-footer__banner-img {
     object-position: var(--rv-banner-pos-mobile);
+  }
+
+  .rv-footer__headline {
+    font-size: clamp(46px, 12.6vw, 58px);
+    line-height: 1.02;
+  }
+
+  .rv-footer__body {
+    margin-top: var(--rv-footer-hold);
   }
 
   .rv-footer__visit {

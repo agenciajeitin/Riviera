@@ -11,6 +11,7 @@ import { onPageReveal } from "@/lib/animations/preloaderReveal";
 import { destroyLenis, initLenis, scrollToSection } from "@/lib/scroll/lenis";
 import { RivieraLogoSvg } from "./ui/RivieraLogoSvg";
 import { GlassScrollbar } from "./ui/GlassScrollbar";
+import { HeroCardsCarousel } from "./ui/HeroCardsCarousel";
 import { HeroVideo } from "./ui/HeroVideo";
 import { Preloader } from "./ui/Preloader";
 import { ServicesConsultationSection } from "./sections/ServicesConsultationSection";
@@ -600,9 +601,12 @@ export function HomeHeroClient() {
           );
         };
 
+        // No celular um deslize com impulso percorre muito mais tela do que uma rolagem de mouse
+        const isPhone = () => window.matchMedia("(max-width: 767px)").matches;
+
         const openTrigger = ScrollTrigger.create({
           trigger: introSection,
-          start: "top -28%",
+          start: () => (isPhone() ? "top -45%" : "top -28%"),
           onEnter: () => playOpen(false),
           onLeaveBack: () => playClose(),
           onRefresh: () => {
@@ -619,22 +623,16 @@ export function HomeHeroClient() {
         // 2) Rolagem em fases cadenciadas (3 rolagens na barra do Welcome -> deslize lateral -> 3 rolagens na barra dos textos -> blur/fade-out -> Serviços):
         const panelShiftCount = Math.max(1, hPanels.length - 1);
         const painters: (() => void)[] = [];
-        const horizontalTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: introSection,
-            start: "top -30%",
-            end: "bottom bottom",
-            scrub: 0.35,
-            invalidateOnRefresh: true,
-            // Página recarregada já rolada: o GSAP posiciona a timeline sem chamar os onUpdate,
-            // então redesenha aqui o que depende deles (painel lateral, textos e barrinha)
-            onRefresh: (self) => {
-              self.getTween()?.kill();
-              horizontalTl.progress(self.progress);
-              painters.forEach((paint) => paint());
-            },
-          },
-        });
+        const horizontalTl = gsap.timeline({ paused: true });
+
+        // Ritmo da rolagem. No celular a parte da Roberta (até 0.28 da timeline) ocupa 45% do percurso
+        // e o deslize lateral termina (0.6) em 64%; no desktop segue linear
+        const pace = (p: number) => {
+          if (!isPhone()) return p;
+          if (p <= 0.45) return (p / 0.45) * 0.28;
+          if (p <= 0.64) return 0.28 + ((p - 0.45) / 0.19) * 0.32;
+          return 0.6 + ((p - 0.64) / 0.36) * 0.4;
+        };
 
         if (aboutArcs) {
           horizontalTl.to(
@@ -735,6 +733,8 @@ export function HomeHeroClient() {
         // Por palavra (e não por letra) são cerca de 6x menos camadas de blur na tela.
         const storyWords: HTMLElement[] = [];
         storyBlurEls.forEach((el) => {
+          // Parágrafo oculto no celular não entra na contagem da animação
+          if (el.offsetWidth === 0) return;
           const split = new SplitType(el, { types: ["words"] });
           storySplits.push(split);
           if (split.words) storyWords.push(...split.words);
@@ -861,6 +861,32 @@ export function HomeHeroClient() {
             0
           );
         }
+
+        gsap.fromTo(
+          horizontalTl,
+          { progress: 0 },
+          {
+            progress: 1,
+            duration: 1,
+            ease: pace,
+            scrollTrigger: {
+              trigger: introSection,
+              start: () => (isPhone() ? "top -47%" : "top -30%"),
+              end: "bottom bottom",
+              scrub: 0.35,
+              // Página recarregada já rolada: o GSAP posiciona a timeline sem chamar os onUpdate,
+              // então redesenha aqui o que depende deles (painel lateral, textos e barrinha)
+              onRefresh: (self) => {
+                self.getTween()?.kill();
+                // Volta ao zero antes de recalcular: as medidas dependem da largura da tela
+                horizontalTl.progress(0).invalidate();
+                self.animation?.progress(self.progress);
+                horizontalTl.progress(pace(self.progress));
+                painters.forEach((paint) => paint());
+              },
+            },
+          }
+        );
 
         return () => {
           stateTl?.kill();
@@ -1034,13 +1060,11 @@ export function HomeHeroClient() {
           <p className="home__subtitle" style={{ maxWidth: "none" }}>
             <span
               className="home__subtitle-line"
-              style={{ display: "block", whiteSpace: "nowrap" }}
             >
               Personalised Nanoplastia and smoothing treatments built
-            </span>
+            </span>{" "}
             <span
               className="home__subtitle-line"
-              style={{ display: "block", whiteSpace: "nowrap" }}
             >
               for Sydney&apos;s coastal humidity and full calendars.
             </span>
@@ -1059,6 +1083,13 @@ export function HomeHeroClient() {
             </span>
             <span>Scroll to discover</span>
           </a>
+
+          <HeroCardsCarousel
+            cards={STACK_CARDS}
+            label="Featured treatments"
+            align="start"
+            onSelect={handleSmoothScroll}
+          />
 
           <div
             className={`home__stack${stackOpen ? " is-expanded" : ""}`}
@@ -1129,18 +1160,29 @@ export function HomeHeroClient() {
               </h2>
             </div>
 
-            <div className="home__intro-inner home__intro-mobile">
-              <h2 className="home__intro-heading">
-                More than seven years of experience specialising in hair transformations.
-              </h2>
-              <div className="home__intro-photo-slot" aria-hidden="true">
-                <img
-                  src={ABOUT_FOUNDER_IMG}
-                  alt=""
-                  className="home__intro-photo-fallback"
-                />
-              </div>
-            </div>
+            {/* Celular: mesma composição do desktop, em linhas de larguras próximas */}
+            <h2 className="home__intro-inner home__intro-mobile">
+              <span className="home__intro-heading">More than </span>
+              <span className="home__intro-heading">seven years of </span>
+              <span className="home__intro-spread">
+                <span className="home__intro-photo-slot" aria-hidden="true">
+                  <img
+                    src={ABOUT_FOUNDER_IMG}
+                    alt=""
+                    className="home__intro-photo-fallback"
+                  />
+                </span>
+                <span className="home__intro-heading">experience </span>
+              </span>
+              <span className="home__intro-heading">specialising in hair </span>
+              <span className="home__intro-heading">transformations.</span>
+            </h2>
+          </div>
+
+          {/* Só no celular: avisa que a seção continua; some quando a foto se expande */}
+          <div className="home__intro-cue" aria-hidden="true">
+            <span>Keep scrolling</span>
+            <ArrowDown size={16} />
           </div>
 
           {/* Camada única que se expande continuamente do slot inline até 100% da tela e desliza lateralmente */}
@@ -1234,7 +1276,7 @@ export function HomeHeroClient() {
                       Brazilian treatments and consistently beautiful results. We are proud to offer
                       our exclusive 100% straight result guarantee for Nanoplasty.
                     </p>
-                    <p className="home__story-text home__story-blur-text">
+                    <p className="home__story-text home__story-text--proof home__story-blur-text">
                       With more than 450 five-star Google reviews and recognition among
                       Australia&apos;s Top 5 salons, our reputation has been built on trust,
                       expertise and genuine care for every client who walks through our doors.

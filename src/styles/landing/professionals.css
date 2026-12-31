@@ -812,17 +812,28 @@
 /* ============ TABLET & MOBILE (<= 991px) — FOTO FULL-BLEED NO TOPO + CARDS ABAIXO ============ */
 @media screen and (max-width: 991px) {
   .rv-team {
+    /* Mesma cortina do desktop: a seção começa sob Serviços e fica parada enquanto ela sobe.
+       O valor é a altura de Serviços, e a sobra no ::after é o tempo em que o palco fica preso */
+    --rv-team-curtain: 100svh;
+
     height: auto;
-    margin-top: 0;
+    margin-top: calc(-1 * var(--rv-team-curtain));
     background-color: #2b2419;
   }
 
+  .rv-team::after {
+    content: "";
+    display: block;
+    height: var(--rv-team-curtain);
+  }
+
   .rv-team__section-sentinel {
-    top: 0;
+    top: var(--rv-team-curtain);
   }
 
   .rv-team__stage {
-    position: relative;
+    position: sticky;
+    top: 0;
     height: auto;
     overflow: visible;
     display: flex;
@@ -929,6 +940,62 @@
   }
 }
 
+@media screen and (max-width: 767px) {
+  .rv-team {
+    --rv-team-curtain: 100lvh;
+  }
+
+  /* Foto de tela cheia, como no desktop */
+  .rv-team__media,
+  .rv-team__scrim {
+    height: 100lvh;
+    max-height: none;
+  }
+}
+
+/* Celular em pé: especialistas um pouco menores e título em duas linhas, encostando atrás delas */
+@media screen and (max-width: 767px) and (orientation: portrait) {
+  .rv-team {
+    --rv-team-photo-full: max(100lvh, 480px);
+    --rv-team-photo-top: calc(var(--rv-team-photo-full) * 0.14);
+    --rv-team-title-size: clamp(42px, min(14.4vw, 7.8lvh), 84px);
+  }
+
+  .rv-team__photo-pan {
+    top: var(--rv-team-photo-top);
+  }
+
+  /* Continua a parede de madeira acima da foto: a faixa lisa do topo dela, espelhada e esticada */
+  .rv-team__media:not(.rv-team__media--front) .rv-team__photo-pan::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% - 1px);
+    height: calc(var(--rv-team-photo-top) + 1px);
+    background: url("/img/team/professionals-group.webp") 48% 0% / calc(var(--rv-team-photo-full) * 0.86 * 16 / 9)
+      calc(var(--rv-team-photo-top) / 0.07) no-repeat;
+    transform: scaleY(-1);
+  }
+
+  /* O escurecimento da frente segue alinhado com a tela, não com a foto */
+  .rv-team__front-shade {
+    top: calc(-1 * var(--rv-team-photo-top));
+  }
+
+  /* As cabeças começam em 27,8% da altura */
+  .rv-team__header {
+    top: var(--rv-team-title-top);
+  }
+
+  .rv-team__title {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    font-size: var(--rv-team-title-size);
+  }
+}
+
 @media screen and (max-width: 540px) {
   .rv-team-card__hero {
     height: 300px;
@@ -955,6 +1022,10 @@
   .rv-team {
     height: auto;
     margin-top: 0;
+  }
+
+  .rv-team::after {
+    display: none;
   }
 
   .rv-team__section-sentinel {
@@ -1013,5 +1084,117 @@
   .rv-team__title-front,
   .rv-team__scroll-hint {
     display: none;
+  }
+}
+
+.rv-team__cards-hold {
+  display: none;
+}
+
+/*
+  Celular: os cards ficam presos na tela e passam para o lado com a rolagem
+  (posição escrita pelo ProfessionalsSection.tsx), um no meio e a ponta dos vizinhos
+*/
+@media screen and (max-width: 767px) {
+  .rv-team {
+    --rv-team-photo-full: max(100lvh, 480px);
+    --rv-team-title-top: clamp(82px, 10vh, 104px);
+    /* No meio do espaço livre abaixo da navbar */
+    --rv-team-rail-top: max(80px, calc((100svh + 64px - var(--rv-team-rail-h, 547px)) / 2));
+  }
+
+  /*
+    A foto, o escurecimento e o recorte da frente ficam parados na tela, um sobre o outro
+    (margem negativa da própria altura), enquanto os cards sobem e passam por cima
+  */
+  .rv-team__stage > .rv-team__media,
+  .rv-team__stage > .rv-team__scrim {
+    position: sticky;
+    inset: 0 auto auto;
+    flex: none;
+    width: 100%;
+    height: var(--rv-team-photo-full);
+  }
+
+  .rv-team__stage > .rv-team__scrim,
+  .rv-team__stage > .rv-team__media--front {
+    margin-top: calc(-1 * var(--rv-team-photo-full));
+  }
+
+  .rv-team__cards-col {
+    position: sticky;
+    top: var(--rv-team-rail-top);
+    /* Solta da tela junto com a foto */
+    margin-bottom: max(72px, calc(100lvh - var(--rv-team-rail-top) - var(--rv-team-rail-h, 547px)));
+    box-sizing: border-box;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 8px;
+    max-width: none;
+    padding: 0 26px;
+    touch-action: pan-y pinch-zoom;
+  }
+
+  /* Meia tela de rolagem por card */
+  .rv-team__cards-hold {
+    display: block;
+    flex: none;
+    width: 100%;
+    height: 165svh;
+    pointer-events: none;
+  }
+
+  .rv-team__card-slot {
+    flex: 0 0 100%;
+    min-width: 0;
+    translate: var(--rv-team-rail-x, 0px) 0;
+    transition:
+      opacity 0.45s ease,
+      filter 0.45s ease,
+      transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .rv-team__card-slot.is-aside {
+    /* Abaixo do card ativo, para o blur não vazar sobre ele (o z-index do card vem inline) */
+    z-index: 0 !important;
+    opacity: 0.7;
+    filter: blur(3px);
+    transform: scale(0.96);
+  }
+
+  /* Todos com a mesma altura: a foto ocupa a diferença, e encolhe em telas baixas para o card caber */
+  .rv-team-card {
+    height: 100%;
+  }
+
+  .rv-team-card__hero {
+    flex: 1 0 auto;
+    height: clamp(180px, calc(100svh - 360px), 300px);
+  }
+}
+
+@media screen and (max-width: 767px) and (orientation: portrait) {
+  .rv-team {
+    --rv-team-title-top: calc(var(--rv-team-photo-full) * 0.278 - var(--rv-team-title-size) * 1.66);
+  }
+}
+
+/* O título também fica parado e desce por trás delas. Com movimento reduzido, ele só rola com a página */
+@media screen and (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .rv-team__header {
+    position: sticky;
+    left: auto;
+    top: var(--rv-team-title-top);
+    flex: none;
+    align-self: flex-start;
+    margin-left: 50%;
+    height: calc(var(--rv-team-photo-full) - var(--rv-team-title-top));
+    margin-top: calc(var(--rv-team-title-top) - var(--rv-team-photo-full));
+  }
+}
+
+@media screen and (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .rv-team__card-slot {
+    transition: none;
   }
 }

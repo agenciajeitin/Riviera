@@ -812,6 +812,10 @@
   opacity: 0;
 }
 
+.home__intro-cue {
+  display: none;
+}
+
 /* Camada full-screen recortada exatamente no slot e expandida no scroll */
 .home__intro-expand-layer {
   position: absolute;
@@ -1380,6 +1384,7 @@
   }
 
   .home__subtitle-line {
+    display: inline;
     white-space: normal;
   }
 
@@ -1395,13 +1400,6 @@
     align-self: flex-start;
   }
 
-  .home__stack {
-    --stack-card-h: 78px;
-    --stack-gap: 8px;
-    width: 100%;
-    margin-top: 14px;
-  }
-
   .home__stack-card__media {
     width: 82px;
     height: 58px;
@@ -1410,12 +1408,31 @@
   /* Sessão 2 mobile */
   .home__intro {
     --intro-radius: 26px;
-    height: 220vh;
-    height: 220svh;
+    /* Mais percurso que no desktop: um deslize com impulso não pode pular a parte da Roberta */
+    height: 440vh;
+    height: 440svh;
   }
 
+  /* Altura da tela com a barra do navegador recolhida: sem isso sobra uma faixa branca embaixo.
+     --rv-browser-bar é o pedaço que a barra cobre quando está visível */
   .home__intro-stage {
-    padding: 40px 24px;
+    --rv-browser-bar: calc(100lvh - 100svh);
+    /* Bordas da pílula do navbar compacto (20px = --home-px da página no celular; aqui na seção ele é outro) */
+    --rv-pill-inset: calc(4vw + 20px * var(--ds-nav-scale));
+
+    height: 100lvh;
+    padding: 40px 24px calc(40px + var(--rv-browser-bar, 0px));
+  }
+
+  .home__about-progress-enter {
+    left: var(--rv-pill-inset);
+    /* dvh: desce junto quando a barra se recolhe */
+    bottom: calc(24px + 100lvh - 100dvh);
+  }
+
+  /* Texto mais curto no celular */
+  .home__story-text--proof {
+    display: none;
   }
 
   .home__intro-desktop {
@@ -1425,20 +1442,59 @@
   .home__intro-mobile {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    align-items: center;
+    margin: 0;
   }
 
   .home__intro-mobile .home__intro-heading {
-    font-size: clamp(28px, 8.2vw, 44px);
-    line-height: 1.08;
-    margin: 0;
-    white-space: normal;
+    --intro-size: min(12.2vw, 11svh);
+
+    display: block;
+    /* A linha mais larga ("specialising in hair") ocupa quase toda a tela */
+    font-size: var(--intro-size);
+    line-height: 1.1;
   }
 
+  .home__intro-cue {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(26px + 100lvh - 100dvh);
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: rgba(56, 39, 24, 0.78);
+    font-family: var(--font-montserrat), "Montserrat", Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+
+  .home__intro-cue svg {
+    animation: homeScrollNudge 2.2s ease-in-out infinite;
+  }
+
+  /* nav--light entra na seção quando a foto começa a se expandir */
+  .home__intro.nav--light .home__intro-cue {
+    opacity: 0;
+  }
+
+  .home__intro-mobile .home__intro-spread {
+    --intro-size: min(12.2vw, 11svh);
+
+    gap: calc(var(--intro-size) * 0.24);
+    margin: 0;
+  }
+
+  /* A pílula completa a linha até a mesma largura das vizinhas */
   .home__intro-mobile .home__intro-photo-slot {
-    width: 100%;
-    height: 200px;
-    border-radius: 16px;
+    display: block;
+    width: calc(var(--intro-size) * 2.5);
+    height: calc(var(--intro-size) * 0.92);
+    border-radius: 14px;
   }
 
   .home__about-header {
@@ -1465,7 +1521,7 @@
   }
 
   .home__about-h-panel--story {
-    padding: 88px var(--home-px) 36px;
+    padding: 80px var(--rv-pill-inset) calc(48px + var(--rv-browser-bar, 0px));
     align-items: center;
   }
 
@@ -1475,20 +1531,25 @@
     align-items: start;
   }
 
+  /* Largura cheia seria / 4.66 ("genuine care" tem 4.64em); aqui ocupa cerca de 86% do bloco.
+     Em telas baixas cede tamanho para o texto inteiro caber */
   .home__story-title {
-    font-size: clamp(36px, 9.8vw, 52px);
+    font-size: min(
+      calc((100vw - 2 * var(--rv-pill-inset)) / 5.4),
+      max(34px, calc(20svh - 63px))
+    );
   }
 
   .home__story-text {
-    font-size: 14px;
-    line-height: 1.65;
+    font-size: clamp(12.5px, 2.15svh, 14px);
+    line-height: 1.6;
   }
 }
 
 /* --- mobile pequeno: até 479px --- */
 @media screen and (max-width: 479px) {
   .home__title {
-    font-size: clamp(26px, 8.2vw, 34px);
+    font-size: clamp(30px, 9.6vw, 40px);
   }
 
   .home__stack-card__media {
@@ -1498,6 +1559,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .home__intro-cue {
+    display: none;
+  }
+
   .home__intro {
     height: auto;
     overflow: visible;
@@ -1569,5 +1634,30 @@
   .riviera-logo__mask-rect,
   .riviera-logo__dot {
     animation: none;
+  }
+}
+
+/* --- celulares estreitos: até 359px --- */
+@media screen and (max-width: 359px) {
+  .home__story-layout {
+    gap: 14px;
+  }
+
+  .home__story-body {
+    gap: 10px;
+  }
+
+  .home__story-text {
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .home__top.is-compact .home__top-inner {
+    padding: 8px 8px 8px 16px;
+  }
+
+  .home__cta {
+    padding: 8px 12px;
+    font-size: 11.5px;
   }
 }

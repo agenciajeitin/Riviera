@@ -122,11 +122,20 @@ interface GoogleReviewsApiPayload {
 export function GoogleReviewsSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const marqueeTweenRef = useRef<gsap.core.Tween | null>(null);
+  const mobileRowRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const mobileTrackRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const [reviews, setReviews] = useState<GoogleReviewItem[]>(RIVIERA_GOOGLE_REVIEWS);
   const [summaryRating, setSummaryRating] = useState(GOOGLE_REVIEWS_SUMMARY.rating);
   const [summaryCount, setSummaryCount] = useState(GOOGLE_REVIEWS_SUMMARY.totalCount);
   const [googleUrl, setGoogleUrl] = useState(GOOGLE_REVIEWS_SUMMARY.googleUrl);
+
+  // Segunda linha rotacionada para nunca repetir os mesmos comentários lado a lado no celular
+  const splitPoint = Math.ceil(reviews.length / 2);
+  const mobileSecondRowReviews = [
+    ...reviews.slice(splitPoint),
+    ...reviews.slice(0, splitPoint),
+  ];
 
   // Busca as avaliações mais recentes do Google via API server-side (com cache de 6h + fallback automático)
   useEffect(() => {
@@ -324,6 +333,127 @@ export function GoogleReviewsSection() {
       };
     });
 
+    // Celular (< 768px): duas faixas em loop infinito, a 1ª para a direita e a 2ª para a esquerda.
+    // Cada card é movido sozinho (sem uma faixa gigante), o que evita que o Safari/iOS deixe
+    // de desenhar uma linha inteira. Rolar a página acelera; segurar um comentário pausa a faixa.
+    mm.add("(max-width: 767px)", () => {
+      const rowEls = mobileRowRefs.current;
+      const trackEls = mobileTrackRefs.current;
+      if (!rowEls[0] || !rowEls[1] || !trackEls[0] || !trackEls[1]) return;
+
+      const BASE_SPEED = 34; // px/s
+      const SCROLL_BOOST = 0.35; // px de faixa por px rolado
+      const GAP = 12;
+      const dirs = [1, -1] as const;
+      const state = {
+        cards: [[], []] as HTMLElement[][],
+        step: [0, 0],
+        offset: [0, -140],
+        speed: [1, 1],
+        held: [false, false],
+        lastScrollY: window.scrollY,
+      };
+
+      const mod = (n: number, m: number) => ((n % m) + m) % m;
+
+      const apply = (idx: 0 | 1) => {
+        const cards = state.cards[idx];
+        const step = state.step[idx];
+        if (!cards.length || step <= 0) return;
+        const total = cards.length * step;
+        // Primeiro card começa uma posição antes da borda esquerda para nunca abrir buraco
+        for (let i = 0; i < cards.length; i++) {
+          const x = mod(i * step + state.offset[idx], total) - step;
+          cards[i].style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+        }
+      };
+
+      const measure = () => {
+        for (const idx of [0, 1] as const) {
+          const track = trackEls[idx];
+          if (!track) continue;
+          state.cards[idx] = Array.from(track.children) as HTMLElement[];
+          const first = state.cards[idx][0];
+          state.step[idx] = first ? first.offsetWidth + GAP : 0;
+          apply(idx);
+        }
+      };
+      measure();
+
+      let running = false;
+      const tick = (_time: number, deltaMs: number) => {
+        const dt = Math.min(deltaMs, 50) / 1000;
+        const sy = window.scrollY;
+        const scrollDelta = Math.min(Math.abs(sy - state.lastScrollY), 200);
+        state.lastScrollY = sy;
+        const ease = 1 - Math.exp(-dt * 7);
+
+        for (const idx of [0, 1] as const) {
+          const targetSpeed = state.held[idx] ? 0 : 1;
+          state.speed[idx] += (targetSpeed - state.speed[idx]) * ease;
+          const boost = state.held[idx] ? 0 : scrollDelta * SCROLL_BOOST;
+          state.offset[idx] += dirs[idx] * (BASE_SPEED * dt * state.speed[idx] + boost);
+          apply(idx);
+        }
+      };
+
+      const visObserver = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting && !running) {
+            running = true;
+            state.lastScrollY = window.scrollY;
+            gsap.ticker.add(tick);
+          } else if (!entry.isIntersecting && running) {
+            running = false;
+            gsap.ticker.remove(tick);
+          }
+        },
+        { rootMargin: "120px 0px" }
+      );
+      visObserver.observe(section);
+
+      const resizeObserver = new ResizeObserver(measure);
+      rowEls.forEach((el) => el && resizeObserver.observe(el));
+      trackEls.forEach((el) => el && resizeObserver.observe(el));
+      // Se as avaliações do Google chegarem depois, os cards novos entram no loop
+      const mutationObserver = new MutationObserver(measure);
+      trackEls.forEach((el) => el && mutationObserver.observe(el, { childList: true }));
+
+      // Segurar (clique ou dedo) num comentário pausa a faixa; soltar retoma suavemente
+      const cleanups: (() => void)[] = [];
+      for (const idx of [0, 1] as const) {
+        const row = rowEls[idx];
+        if (!row) continue;
+        const hold = () => {
+          state.held[idx] = true;
+        };
+        const release = () => {
+          state.held[idx] = false;
+        };
+        row.addEventListener("pointerdown", hold);
+        row.addEventListener("pointerup", release);
+        row.addEventListener("pointercancel", release);
+        row.addEventListener("pointerleave", release);
+        cleanups.push(() => {
+          row.removeEventListener("pointerdown", hold);
+          row.removeEventListener("pointerup", release);
+          row.removeEventListener("pointercancel", release);
+          row.removeEventListener("pointerleave", release);
+        });
+      }
+
+      return () => {
+        gsap.ticker.remove(tick);
+        visObserver.disconnect();
+        resizeObserver.disconnect();
+        mutationObserver.disconnect();
+        cleanups.forEach((fn) => fn());
+        state.cards.flat().forEach((el) => {
+          el.style.transform = "";
+        });
+      };
+    });
+
     let cancelled = false;
     if (typeof document !== "undefined" && document.fonts?.ready) {
       document.fonts.ready.then(() => {
@@ -385,7 +515,7 @@ export function GoogleReviewsSection() {
         </div>
       </div>
 
-      {/* Cards do Google por cima, subindo espalhados em loop contínuo */}
+      {/* Cards do Google por cima, subindo espalhados em loop contínuo (tablet e computador) */}
       <div className="rv-reviews__marquee">
         <div className="rv-reviews__track">
           {reviews.map((item) => (
@@ -410,6 +540,55 @@ export function GoogleReviewsSection() {
               onCardLeave={handleCardLeave}
             />
           ))}
+        </div>
+      </div>
+
+      {/* Celular: duas linhas horizontais em sentidos opostos ligadas ao scroll da página */}
+      <div className="rv-reviews__mobile-lanes">
+        <div
+          ref={(el) => {
+            mobileRowRefs.current[0] = el;
+          }}
+          className="rv-reviews__mobile-row"
+        >
+          <div
+            ref={(el) => {
+              mobileTrackRefs.current[0] = el;
+            }}
+            className="rv-reviews__mobile-track"
+          >
+            {reviews.map((item, i) => (
+              <GoogleReviewCard
+                key={`m1-${i}-${item.id}`}
+                item={item}
+                onCardEnter={handleCardEnter}
+                onCardLeave={handleCardLeave}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div
+          ref={(el) => {
+            mobileRowRefs.current[1] = el;
+          }}
+          className="rv-reviews__mobile-row"
+        >
+          <div
+            ref={(el) => {
+              mobileTrackRefs.current[1] = el;
+            }}
+            className="rv-reviews__mobile-track"
+          >
+            {mobileSecondRowReviews.map((item, i) => (
+              <GoogleReviewCard
+                key={`m2-${i}-${item.id}`}
+                item={item}
+                onCardEnter={handleCardEnter}
+                onCardLeave={handleCardLeave}
+              />
+            ))}
+          </div>
         </div>
       </div>
     </section>
