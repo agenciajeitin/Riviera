@@ -2576,6 +2576,11 @@
   line-height: 1.34;
   letter-spacing: -0.015em;
   text-wrap: balance;
+  /* Cabem 4 linhas no card: um texto maior termina em reticências */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
 }
 
 .rv-services-stack__card:focus-visible {

@@ -3,8 +3,9 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ArrowUpRight, X } from "lucide-react";
-import { GALLERY_COLUMNS, GALLERY_COPY } from "@/data/landing/rivieraGallery";
+import { GALLERY_COLUMNS } from "@/data/landing/rivieraGallery";
 import { startLenis, stopLenis } from "@/lib/scroll/lenis";
+import { useSiteContent } from "../SiteContentProvider";
 import "@/styles/landing/gallery.css";
 
 const COLS = GALLERY_COLUMNS.length;
@@ -28,7 +29,22 @@ const mod = (n: number, m: number) => ((n % m) + m) % m;
 /* Leva n para o equivalente mais próximo de zero dentro do ciclo m */
 const nearest = (n: number, m: number) => mod(n + m / 2, m) - m / 2;
 
+/* Largura aproximada das letras na Albra Sans, em "em". As que não estão aqui têm 0.51 */
+const LETTER_WIDTHS: [RegExp, number][] = [
+  [/[ijlI .,!’]/, 0.23],
+  [/[frt]/, 0.35],
+  [/[mwMW]/, 0.85],
+  [/[A-Z]/, 0.66],
+];
+const LETTER_SPACING = -0.045;
+const wordWidth = (word: string) =>
+  [...word].reduce((width, letter) => {
+    const known = LETTER_WIDTHS.find(([letters]) => letters.test(letter));
+    return width + (known ? known[1] : 0.51) + LETTER_SPACING;
+  }, 0);
+
 export function GallerySection() {
+  const { gallery } = useSiteContent();
   const sectionRef = useRef<HTMLElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const wordRef = useRef<HTMLDivElement | null>(null);
@@ -401,8 +417,15 @@ export function GallerySection() {
     >
       <div ref={stageRef} className="rv-gallery__stage" data-open={open || undefined}>
         <div ref={wordRef} className="rv-gallery__intro">
-          <h2 className="rv-gallery__word">{GALLERY_COPY.word}</h2>
-          <p className="rv-gallery__caption">{GALLERY_COPY.caption}</p>
+          <h2
+            className="rv-gallery__word"
+            style={
+              { "--rv-gallery-word-em": wordWidth(gallery.word).toFixed(2) } as React.CSSProperties
+            }
+          >
+            {gallery.word}
+          </h2>
+          <p className="rv-gallery__caption">{gallery.caption}</p>
         </div>
 
         <div className="rv-gallery__columns">
@@ -415,16 +438,21 @@ export function GallerySection() {
               className="rv-gallery__col"
               data-col={c}
             >
-              {column.map((image, r) => (
+              {column.map((_, r) => (
                 <div
-                  key={image.src}
+                  key={r}
                   ref={(el) => {
                     tileRefs.current[c][r] = el;
                   }}
                   className="rv-gallery__tile"
                 >
                   {near && (
-                    <img src={image.src} alt={image.alt} decoding="async" draggable={false} />
+                    <img
+                      src={gallery.photos[c * ROWS + r].src}
+                      alt={gallery.photos[c * ROWS + r].alt}
+                      decoding="async"
+                      draggable={false}
+                    />
                   )}
                 </div>
               ))}
@@ -439,7 +467,7 @@ export function GallerySection() {
           className="rv-services-stage__btn rv-gallery__toggle"
           onClick={open ? handleClose : handleOpen}
         >
-          <span>{open ? GALLERY_COPY.close : GALLERY_COPY.open}</span>
+          <span>{open ? gallery.close : gallery.open}</span>
           {open ? (
             <X size={14} aria-hidden="true" />
           ) : (

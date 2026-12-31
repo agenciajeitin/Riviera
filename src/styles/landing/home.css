@@ -704,10 +704,10 @@
   line-height: 1.34;
   letter-spacing: -0.015em;
   text-wrap: balance;
-  /* Nunca passa da altura do card */
+  /* Cabem 4 linhas no card: um texto maior termina em reticências */
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 4;
   overflow: hidden;
 }
 
@@ -1383,6 +1383,7 @@
     line-height: 1.55;
   }
 
+  /* No celular as duas linhas viram uma frase só, sem cortar no canto da tela */
   .home__subtitle-line {
     display: inline;
     white-space: normal;

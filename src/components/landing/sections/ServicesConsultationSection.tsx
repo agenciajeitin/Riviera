@@ -9,6 +9,7 @@ import { ArrowRight } from "lucide-react";
 import { FRESHA_ALL_SERVICES_URL } from "@/data/landing/freshaLinks";
 import { scrollToSection } from "@/lib/scroll/lenis";
 import { HeroCardsCarousel } from "@/components/landing/ui/HeroCardsCarousel";
+import { useSiteContent } from "@/components/landing/SiteContentProvider";
 import { FreshaLogoSvg } from "@/components/landing/ui/FreshaLogoSvg";
 
 const loadConsultationWindow = () =>
@@ -22,31 +23,11 @@ const ServiceConsultationWindow = dynamic(loadConsultationWindow, {
 
 const THREE_WOMEN_IMG = "/img/landing/services-women.webp";
 
-const TITLE_LINES = [
-  ["Wash,", "dry naturally"],
-  ["and walk out", "the door."],
-];
-
-const SERVICES_STACK_CARDS = [
-  {
-    id: "group-booking",
-    eyebrow: "GROUP BOOKING",
-    summary: "Book treatments together with friends or family in one session.",
-    img: "/img/landing/card-nanoplastia.webp",
-    alt: "Group booking treatments at Riviera Beauty",
-    href: "#gift-booking",
-  },
-  {
-    id: "gift-card",
-    eyebrow: "GIFT CARD",
-    summary: "Give a Riviera Beauty ritual with instant digital delivery.",
-    img: "/img/landing/card-humidity.webp",
-    alt: "Riviera Beauty digital gift card",
-    href: "#gift-booking",
-  },
-];
+// Destino dos cards Group Booking e Gift Card; textos e fotos em siteContent.ts
+const STACK_CARD_LINKS = ["#gift-booking", "#gift-booking"];
 
 export function ServicesConsultationSection() {
+  const { services } = useSiteContent();
   const [consultationMounted, setConsultationMounted] = useState(false);
   const [consultationOpen, setConsultationOpen] = useState(false);
   const [stackOpen, setStackOpen] = useState(false);
@@ -322,17 +303,12 @@ export function ServicesConsultationSection() {
         <div className="rv-services-stage">
           <div className="rv-services-stage__header">
             <h2 className="rv-services-stage__title">
-              {/* No desktop são 2 linhas; no celular cada parte vira uma linha, com o texto maior */}
-              {TITLE_LINES.map((parts) => (
-                <span key={parts[0]} className="rv-services-stage__title-line">
-                  {parts.map((part, index) => (
-                    <React.Fragment key={part}>
-                      {index > 0 && " "}
-                      <span className="rv-services-stage__title-part rv-services-stage__blur-text">
-                        {part}
-                      </span>
-                    </React.Fragment>
-                  ))}{" "}
+              {services.title.filter(Boolean).map((line, index) => (
+                <span
+                  key={index}
+                  className="rv-services-stage__title-line rv-services-stage__blur-text"
+                >
+                  {line}
                 </span>
               ))}
             </h2>
@@ -345,7 +321,7 @@ export function ServicesConsultationSection() {
                 onFocus={preloadConsultation}
                 onClick={handleOpenConsultation}
               >
-                <span>Discover Your Treatment</span>
+                <span>{services.cta}</span>
                 <ArrowRight size={13} aria-hidden="true" />
               </button>
 
@@ -357,7 +333,7 @@ export function ServicesConsultationSection() {
                 title="Open the complete Riviera Beauty menu on Fresha"
               >
                 <FreshaLogoSvg size={12} />
-                <span>Open Fresha</span>
+                <span>{services.fresha}</span>
               </a>
             </div>
           </div>
@@ -374,7 +350,14 @@ export function ServicesConsultationSection() {
           {/* Celular: os mesmos cards em rolagem horizontal */}
           <div className="rv-services-cards">
             <HeroCardsCarousel
-              cards={SERVICES_STACK_CARDS}
+              cards={services.cards.map((card, index) => ({
+                id: `services-card-${index}`,
+                eyebrow: card.eyebrow,
+                summary: card.summary,
+                img: card.photo.src,
+                alt: card.photo.alt,
+                href: STACK_CARD_LINKS[index] ?? "#gift-booking",
+              }))}
               label="Group booking and gift cards"
               tone="olive"
               onSelect={handleCardSelect}
@@ -394,10 +377,10 @@ export function ServicesConsultationSection() {
             }}
             aria-label="Group booking and gift cards"
           >
-            {SERVICES_STACK_CARDS.map((card, index) => (
+            {services.cards.map((card, index) => (
               <a
-                key={card.id}
-                href={card.href}
+                key={index}
+                href={STACK_CARD_LINKS[index]}
                 className={`rv-services-stack__card rv-services-stack__card--${index}`}
                 onClick={(e) => {
                   if (!stackOpen && window.matchMedia("(hover: none)").matches) {
@@ -405,13 +388,13 @@ export function ServicesConsultationSection() {
                     setStackOpen(true);
                     return;
                   }
-                  handleCardSelect(e, card.href);
+                  handleCardSelect(e, STACK_CARD_LINKS[index] ?? "#gift-booking");
                 }}
               >
                 <div className="rv-services-stack__media">
                   <img
-                    src={card.img}
-                    alt={card.alt}
+                    src={card.photo.src}
+                    alt={card.photo.alt}
                     className="rv-services-stack__img"
                   />
                 </div>

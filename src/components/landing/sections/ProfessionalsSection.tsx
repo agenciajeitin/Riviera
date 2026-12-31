@@ -19,6 +19,7 @@ import {
   TeamSpecialist,
 } from "@/data/landing/rivieraTeam";
 import { scrollToOffset } from "@/lib/scroll/lenis";
+import { useSiteContent } from "../SiteContentProvider";
 import "@/styles/landing/professionals.css";
 
 interface FreshaReviewContentProps {
@@ -309,6 +310,7 @@ function SpecialistCard({ specialist, isActive }: SpecialistCardProps) {
 }
 
 export function ProfessionalsSection() {
+  const { team } = useSiteContent();
   const sectionRef = useRef<HTMLElement | null>(null);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -999,6 +1001,12 @@ export function ProfessionalsSection() {
     };
   }, []);
 
+  const titleLines = team.title.filter(Boolean).map((line, index) => (
+    <span key={index} className="rv-team__title-line">
+      {line}
+    </span>
+  ));
+
   return (
     <section
       ref={sectionRef}
@@ -1062,8 +1070,7 @@ export function ProfessionalsSection() {
         {/* Cabeçalho limpo sem pílula (Print 1) → desce por trás das especialistas ao rolar */}
         <div ref={headerRef} className="rv-team__header">
           <h2 className="rv-team__title">
-            <span className="rv-team__title-line">Meet our</span>
-            <span className="rv-team__title-line">Specialists</span>
+            {titleLines}
           </h2>
         </div>
 
@@ -1082,15 +1089,14 @@ export function ProfessionalsSection() {
         <div ref={hintRef} className="rv-team__scroll-hint" aria-hidden="true">
           <div ref={hintInnerRef} className="rv-team__scroll-hint-inner">
             <ArrowDown size={12} />
-            <span>Scroll to meet the team</span>
+            <span>{team.hint}</span>
           </div>
         </div>
 
         {/* Mesmo título, agora na frente: sobe da base e para embaixo das especialistas */}
         <div ref={titleFrontRef} className="rv-team__title-front" aria-hidden="true">
           <div className="rv-team__title">
-            <span className="rv-team__title-line">Meet our</span>
-            <span className="rv-team__title-line">Specialists</span>
+            {titleLines}
           </div>
         </div>
 
@@ -1110,7 +1116,11 @@ export function ProfessionalsSection() {
               onClickCapture={(event) => handleCardPeek(event, index)}
             >
               <SpecialistCard
-                specialist={specialist}
+                specialist={{
+                  ...specialist,
+                  ...team.people[index],
+                  photo: team.people[index].photo.src,
+                }}
                 isActive={
                   phoneIndex !== null
                     ? phoneIndex === index

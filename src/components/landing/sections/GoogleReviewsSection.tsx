@@ -11,6 +11,7 @@ import {
   RIVIERA_GOOGLE_REVIEWS,
 } from "@/data/landing/rivieraReviews";
 import { restoreKerning } from "@/lib/animations/splitText";
+import { useSiteContent } from "../SiteContentProvider";
 import { GoogleGIcon, GoogleWordmark } from "../ui/GoogleLogoSvg";
 import "@/styles/landing/reviews.css";
 
@@ -120,15 +121,18 @@ interface GoogleReviewsApiPayload {
 }
 
 export function GoogleReviewsSection() {
+  const { reviews: copy } = useSiteContent();
   const sectionRef = useRef<HTMLElement | null>(null);
   const marqueeTweenRef = useRef<gsap.core.Tween | null>(null);
   const mobileRowRefs = useRef<(HTMLDivElement | null)[]>([]);
   const mobileTrackRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const [reviews, setReviews] = useState<GoogleReviewItem[]>(RIVIERA_GOOGLE_REVIEWS);
-  const [summaryRating, setSummaryRating] = useState(GOOGLE_REVIEWS_SUMMARY.rating);
-  const [summaryCount, setSummaryCount] = useState(GOOGLE_REVIEWS_SUMMARY.totalCount);
-  const [googleUrl, setGoogleUrl] = useState(GOOGLE_REVIEWS_SUMMARY.googleUrl);
+  const [fromGoogle, setFromGoogle] = useState<Partial<GoogleReviewsApiPayload>>({});
+  // Enquanto o Google não responde, valem os dados escritos no painel
+  const summaryRating = fromGoogle.rating || copy.rating;
+  const summaryCount = fromGoogle.totalCount || copy.total;
+  const googleUrl = fromGoogle.googleUrl || GOOGLE_REVIEWS_SUMMARY.googleUrl;
 
   // Segunda linha rotacionada para nunca repetir os mesmos comentários lado a lado no celular
   const splitPoint = Math.ceil(reviews.length / 2);
@@ -156,11 +160,7 @@ export function GoogleReviewsSection() {
         if (onlyPhotoFiveStar.length > 0) {
           setReviews(onlyPhotoFiveStar);
         }
-        if (data.source === "google") {
-          if (data.rating) setSummaryRating(data.rating);
-          if (data.totalCount) setSummaryCount(data.totalCount);
-          if (data.googleUrl) setGoogleUrl(data.googleUrl);
-        }
+        if (data.source === "google") setFromGoogle(data);
       })
       .catch(() => {
         // Mantém fallback curado silenciosamente em caso de rede/abort
@@ -479,14 +479,13 @@ export function GoogleReviewsSection() {
       {/* Fundo da Riviera: título, nota e botão */}
       <div className="rv-reviews__center">
         <p className="rv-reviews__eyebrow">
-          {GOOGLE_REVIEWS_SUMMARY.eyebrow[0]} <GoogleWordmark className="rv-reviews__wordmark" />{" "}
-          {GOOGLE_REVIEWS_SUMMARY.eyebrow[1]}
+          {copy.eyebrow[0]} <GoogleWordmark className="rv-reviews__wordmark" /> {copy.eyebrow[1]}
         </p>
 
         <h2 className="rv-reviews__heading">
-          {GOOGLE_REVIEWS_SUMMARY.headlineLines.map((line) => (
+          {copy.headline.filter(Boolean).map((line, index) => (
             <span
-              key={line}
+              key={index}
               className="rv-reviews__heading-line rv-reviews__blur-text"
             >
               {line}
@@ -509,7 +508,7 @@ export function GoogleReviewsSection() {
             rel="noopener noreferrer"
             className="rv-services-stage__btn rv-services-stage__btn--primary"
           >
-            <span>Read all reviews on Google</span>
+            <span>{copy.cta}</span>
             <ArrowRight size={15} aria-hidden="true" />
           </a>
         </div>

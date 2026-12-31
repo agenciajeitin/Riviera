@@ -259,8 +259,15 @@
   display: none;
 }
 
-/* ============ CELULAR: 2 LINHAS HORIZONTAIS OPOSTAS LIGADAS AO SCROLL + TEXTO EM 2 LINHAS ============ */
+/* ============ CELULAR: 2 LINHAS HORIZONTAIS OPOSTAS EM LOOP INFINITO + TEXTO EM 2 LINHAS ============ */
 @media screen and (max-width: 767px) {
+  /* No celular, um texto mais largo que a tela quebra a linha em vez de cortar */
+  .rv-reviews__eyebrow,
+  .rv-reviews__heading-line {
+    white-space: normal;
+    text-wrap: balance;
+  }
+
   .rv-reviews {
     gap: 28px;
     padding-bottom: 52px;

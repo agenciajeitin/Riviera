@@ -13,6 +13,12 @@ if (!fs.existsSync(outDir)) {
 fs.rmSync(htmlDir, { recursive: true, force: true });
 fs.cpSync(outDir, htmlDir, { recursive: true });
 
+// Fotos enviadas pelo painel: no servidor quem entrega é a rota /midia
+const mediaDir = path.join(process.env.PAINEL_DADOS_DIR || path.join(root, ".dados"), "midia");
+if (fs.existsSync(mediaDir)) {
+  fs.cpSync(mediaDir, path.join(htmlDir, "midia"), { recursive: true });
+}
+
 const htmlPages = fs
   .readdirSync(htmlDir)
   .filter((f) => f.endsWith(".html"))
