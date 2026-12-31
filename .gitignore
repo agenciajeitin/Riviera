@@ -8,6 +8,9 @@
 /out/
 /html/
 
+# painel: contas, alterações e fotos enviadas
+/.dados/
+
 # misc
 .DS_Store
 *.pem

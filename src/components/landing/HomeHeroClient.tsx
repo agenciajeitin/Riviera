@@ -8,6 +8,7 @@ import SplitType from "split-type";
 import { ArrowDown, ArrowRight, Type } from "lucide-react";
 import { onPageReveal } from "@/lib/animations/preloaderReveal";
 import { destroyLenis, initLenis, scrollToSection } from "@/lib/scroll/lenis";
+import { useSiteContent } from "./SiteContentProvider";
 import { RivieraLogoSvg } from "./ui/RivieraLogoSvg";
 import { GlassScrollbar } from "./ui/GlassScrollbar";
 import { HeroVideo } from "./ui/HeroVideo";
@@ -31,35 +32,11 @@ const ABOUT_FOUNDER_CUTOUT = "/img/about-founder-cutout.png";
 const ABOUT_FOCAL_X = 0.62;
 const ABOUT_FOCAL_Y = 0.21;
 
-// Pilha de cards do canto inferior direito (índice 0 = frente / base)
-const STACK_CARDS = [
-  {
-    id: "nanoplastia",
-    eyebrow: "NANOPLASTIA",
-    summary: "Organic smoothing for 100% straight, frizz-free hair even air-dried.",
-    img: "/img/edited-4-1-1-a9598d.png",
-    alt: "Nanoplastia smoothing ritual",
-    href: "#about",
-  },
-  {
-    id: "humidity",
-    eyebrow: "HUMIDITY SHIELD",
-    summary: "Custom formulas built to hold sleekness through Sydney's coastal air.",
-    img: "/img/cosmetic-oil-transparent-bottle-with-stone-2-1-a9599a.png",
-    alt: "Botanical smoothing serum",
-    href: "#about",
-  },
-  {
-    id: "routine",
-    eyebrow: "EFFORTLESS ROUTINE",
-    summary: "Wash, dry naturally, and step out with glossy, salon-smooth hair.",
-    img: "/img/woman-getting-back-massage-from-masseur-1-1-1-a95998.png",
-    alt: "Riviera Beauty wellness experience",
-    href: "#about",
-  },
-];
+// Destino dos cards do canto inferior direito (índice 0 = frente / base); textos e fotos em siteContent.ts
+const STACK_CARD_LINKS = ["#about", "#about", "#about"];
 
 export function HomeHeroClient() {
+  const { header, hero, about } = useSiteContent();
   const pageRef = useRef<HTMLDivElement | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
   const navLinkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
@@ -946,7 +923,7 @@ export function HomeHeroClient() {
               className="home__cta"
               title="Abrir site de referência em nova janela"
             >
-              <span>Book Appointment</span>
+              <span>{header.cta}</span>
               <ArrowRight size={14} aria-hidden="true" />
             </a>
           </div>
@@ -961,44 +938,22 @@ export function HomeHeroClient() {
         {/* MEIO: título display + subtítulo */}
         <div className="home__mid">
           <h1 className="home__title">
-            <span
-              className="home__title-line"
-              style={{ display: "block", whiteSpace: "nowrap" }}
-            >
-              Wake up with
-            </span>
-            <span
-              className="home__title-line"
-              style={{ display: "block", whiteSpace: "nowrap" }}
-            >
-              straight hair,
-            </span>
-            <span
-              className="home__title-line"
-              style={{ display: "block", whiteSpace: "nowrap" }}
-            >
-              ready for everyday
-            </span>
-            <span
-              className="home__title-line"
-              style={{ display: "block", whiteSpace: "nowrap" }}
-            >
-              life in Sydney.
-            </span>
+            {hero.title.filter(Boolean).map((line, index) => (
+              <span
+                key={index}
+                className="home__title-line"
+                style={{ display: "block", whiteSpace: "nowrap" }}
+              >
+                {line}
+              </span>
+            ))}
           </h1>
           <p className="home__subtitle" style={{ maxWidth: "none" }}>
-            <span
-              className="home__subtitle-line"
-              style={{ display: "block", whiteSpace: "nowrap" }}
-            >
-              Personalised Nanoplastia and smoothing treatments built
-            </span>
-            <span
-              className="home__subtitle-line"
-              style={{ display: "block", whiteSpace: "nowrap" }}
-            >
-              for Sydney&apos;s coastal humidity and full calendars.
-            </span>
+            {hero.subtitle.filter(Boolean).map((line, index) => (
+              <span key={index} className="home__subtitle-line">
+                {line}{" "}
+              </span>
+            ))}
           </p>
         </div>
 
@@ -1012,7 +967,7 @@ export function HomeHeroClient() {
             <span className="home__scroll-pill__icon" aria-hidden="true">
               <ArrowDown size={13} />
             </span>
-            <span>Scroll to discover</span>
+            <span>{hero.scroll}</span>
           </a>
 
           <div
@@ -1027,10 +982,10 @@ export function HomeHeroClient() {
             }}
             aria-label="Tratamentos em destaque"
           >
-            {STACK_CARDS.map((card, index) => (
+            {hero.cards.map((card, index) => (
               <a
-                key={card.id}
-                href={card.href}
+                key={index}
+                href={STACK_CARD_LINKS[index]}
                 className={`home__stack-card home__stack-card--${index}`}
                 onClick={(e) => {
                   if (!stackOpen && window.matchMedia("(hover: none)").matches) {
@@ -1038,13 +993,13 @@ export function HomeHeroClient() {
                     setStackOpen(true);
                     return;
                   }
-                  handleSmoothScroll(e, card.href);
+                  handleSmoothScroll(e, STACK_CARD_LINKS[index]);
                 }}
               >
                 <div className="home__stack-card__media">
                   <img
-                    src={card.img}
-                    alt={card.alt}
+                    src={card.photo.src}
+                    alt={card.photo.alt}
                     className="home__stack-card__img"
                   />
                 </div>
@@ -1063,7 +1018,7 @@ export function HomeHeroClient() {
         <div className="home__intro-stage">
           <div className="home__intro-copy">
             <div className="home__intro-inner home__intro-desktop">
-              <h2 className="home__intro-heading">More than seven years</h2>
+              <h2 className="home__intro-heading">{about.intro[0]}</h2>
 
               <div className="home__intro-spread">
                 <div className="home__intro-photo-slot" aria-hidden="true">
@@ -1074,20 +1029,18 @@ export function HomeHeroClient() {
                   />
                 </div>
                 <h2 className="home__intro-heading home__intro-heading--inline">
-                  of experience
+                  {about.intro[1]}
                 </h2>
               </div>
 
-              <h2 className="home__intro-heading">specialising in hair</h2>
+              <h2 className="home__intro-heading">{about.intro[2]}</h2>
               <h2 className="home__intro-heading home__intro-heading--last">
-                transformations.
+                {about.intro[3]}
               </h2>
             </div>
 
             <div className="home__intro-inner home__intro-mobile">
-              <h2 className="home__intro-heading">
-                More than seven years of experience specialising in hair transformations.
-              </h2>
+              <h2 className="home__intro-heading">{about.intro.join(" ")}</h2>
               <div className="home__intro-photo-slot" aria-hidden="true">
                 <img
                   src={ABOUT_FOUNDER_IMG}
@@ -1141,15 +1094,17 @@ export function HomeHeroClient() {
                 <div className="home__about-behind">
                   <div className="home__about-header">
                     <span className="home__about-badge home__about-display-part">
-                      Top 5 Salons in Australia
+                      {about.badge}
                     </span>
                     <h2 className="home__about-display">
-                      <span className="home__about-display-line home__about-display-part">
-                        Welcome to
-                      </span>
-                      <span className="home__about-display-line home__about-display-part">
-                        Riviera Beauty
-                      </span>
+                      {about.welcome.filter(Boolean).map((line, index) => (
+                        <span
+                          key={index}
+                          className="home__about-display-line home__about-display-part"
+                        >
+                          {line}
+                        </span>
+                      ))}
                     </h2>
                   </div>
                 </div>
@@ -1174,29 +1129,25 @@ export function HomeHeroClient() {
                 <div className="home__story-layout">
                   <div className="home__story-header">
                     <h3 className="home__story-title">
-                      <span className="home__story-title-line">Crafted with</span>
-                      <span className="home__story-title-line">genuine care</span>
-                      <span className="home__story-title-line">every visit.</span>
+                      {about.storyTitle.filter(Boolean).map((line, index) => (
+                        <span key={index} className="home__story-title-line">
+                          {line}
+                        </span>
+                      ))}
                     </h3>
                   </div>
 
                   <div className="home__story-body">
-                    <p className="home__story-text home__story-blur-text">
-                      What began in a small home garage has grown into one of Sydney&apos;s leading
-                      destinations for Nanoplasty and professional hair-smoothing treatments, today,
-                      our highly trained team is known for delivering personalised care, premium
-                      Brazilian treatments and consistently beautiful results. We are proud to offer
-                      our exclusive 100% straight result guarantee for Nanoplasty.
-                    </p>
-                    <p className="home__story-text home__story-blur-text">
-                      With more than 450 five-star Google reviews and recognition among
-                      Australia&apos;s Top 5 salons, our reputation has been built on trust,
-                      expertise and genuine care for every client who walks through our doors.
-                    </p>
-                    <p className="home__story-text home__story-text--closing home__story-blur-text">
-                      At Riviera Beauty, we don&apos;t simply straighten hair. We help women save
-                      time, feel confident and fall in love with their hair again.
-                    </p>
+                    {about.story.filter(Boolean).map((paragraph, index, all) => (
+                      <p
+                        key={index}
+                        className={`home__story-text home__story-blur-text${
+                          index === all.length - 1 ? " home__story-text--closing" : ""
+                        }`}
+                      >
+                        {paragraph}
+                      </p>
+                    ))}
                   </div>
                 </div>
               </div>

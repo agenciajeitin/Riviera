@@ -1,0 +1,122 @@
+/* ============================================================
+   PRÉVIA DO PAINEL: contornos por cima do site.
+   A página aparece reduzida dentro do editor. --rv-previa-px vale um
+   pixel da tela da pessoa, já descontada essa redução.
+   ============================================================ */
+
+.rv-previa {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  font-family: var(--font-montserrat), "Montserrat", Arial, sans-serif;
+}
+
+/* Recebe os cliques no lugar do site: nenhum link ou botão da página funciona aqui */
+.rv-previa__glass {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+}
+
+/* Linha dupla, escura e clara: aparece tanto na foto quanto no fundo branco */
+.rv-previa__box {
+  --line: rgba(56, 39, 24, 0.55);
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+}
+
+.rv-previa__box::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--rv-previa-px) * -5);
+  border: calc(var(--rv-previa-px) * 1) dashed var(--line);
+  border-radius: calc(var(--rv-previa-px) * 5);
+  box-shadow: 0 0 0 calc(var(--rv-previa-px) * 1) rgba(255, 255, 255, 0.55);
+}
+
+.rv-previa__item:is([data-hovered], [data-selected]) .rv-previa__box::before {
+  border: calc(var(--rv-previa-px) * 2) solid #382718;
+  box-shadow: 0 0 0 calc(var(--rv-previa-px) * 2) rgba(255, 255, 255, 0.9);
+}
+
+/* O nome só aparece com o mouse em cima: no item escolhido ele cobriria o texto vizinho */
+.rv-previa__name {
+  position: absolute;
+  bottom: calc(100% + var(--rv-previa-px) * 9);
+  left: calc(var(--rv-previa-px) * -7);
+  display: none;
+  align-items: center;
+  gap: calc(var(--rv-previa-px) * 5);
+  padding: calc(var(--rv-previa-px) * 3) calc(var(--rv-previa-px) * 9);
+  border-radius: calc(var(--rv-previa-px) * 99);
+  background: #382718;
+  color: #fff7f0;
+  font-size: calc(var(--rv-previa-px) * 12);
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.rv-previa__item[data-hovered] .rv-previa__box[data-lead] .rv-previa__name {
+  display: flex;
+}
+
+.rv-previa__box[data-below] .rv-previa__name {
+  top: calc(100% + var(--rv-previa-px) * 9);
+  bottom: auto;
+}
+
+.rv-previa__box[data-end] .rv-previa__name {
+  right: calc(var(--rv-previa-px) * -7);
+  left: auto;
+}
+
+.rv-previa__name svg {
+  width: calc(var(--rv-previa-px) * 12);
+  height: calc(var(--rv-previa-px) * 12);
+}
+
+/* ============ LIBERAR PARA A CLIENTE ============ */
+[data-mode="release"] [data-released] .rv-previa__box::before {
+  border: calc(var(--rv-previa-px) * 2) solid #405e38;
+  background: rgba(64, 94, 56, 0.16);
+}
+
+[data-mode="release"] [data-released] .rv-previa__name {
+  background: #405e38;
+}
+
+/* Longe do mouse, o que está liberado leva só o cadeado aberto no canto */
+[data-mode="release"] [data-released]:not([data-hovered]) .rv-previa__box[data-lead] .rv-previa__name {
+  top: calc(var(--rv-previa-px) * -14);
+  right: calc(var(--rv-previa-px) * -14);
+  bottom: auto;
+  left: auto;
+  display: flex;
+  padding: calc(var(--rv-previa-px) * 4);
+}
+
+[data-mode="release"] [data-released]:not([data-hovered]) .rv-previa__name > span {
+  display: none;
+}
+
+/* ============ AJUSTES DO SITE DURANTE A EDIÇÃO ============ */
+
+/* Em um celular de verdade, a barra de rolagem do site não aparece */
+@media (max-width: 767px) {
+  html .home__scrollbar {
+    display: none;
+  }
+}
+
+/* Os comentários do Google passam por cima do bloco central: ao editar, eles recuam */
+html .rv-reviews__marquee {
+  transition: opacity 0.3s ease;
+}
+
+html[data-editing^="reviews."] .rv-reviews__marquee {
+  opacity: 0.16;
+}

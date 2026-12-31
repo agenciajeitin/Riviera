@@ -8,6 +8,7 @@ import SplitType from "split-type";
 import { ArrowRight } from "lucide-react";
 import { FRESHA_ALL_SERVICES_URL } from "@/data/landing/freshaLinks";
 import { scrollToSection } from "@/lib/scroll/lenis";
+import { useSiteContent } from "@/components/landing/SiteContentProvider";
 import { FreshaLogoSvg } from "@/components/landing/ui/FreshaLogoSvg";
 
 const loadConsultationWindow = () =>
@@ -21,26 +22,11 @@ const ServiceConsultationWindow = dynamic(loadConsultationWindow, {
 
 const THREE_WOMEN_IMG = "/img/Three_women_posing_for_portrait_b7d53024.png";
 
-const SERVICES_STACK_CARDS = [
-  {
-    id: "group-booking",
-    eyebrow: "GROUP BOOKING",
-    summary: "Book treatments together with friends or family in one session.",
-    img: "/img/edited-4-1-1-a9598d.png",
-    alt: "Group booking treatments at Riviera Beauty",
-    href: "#gift-booking",
-  },
-  {
-    id: "gift-card",
-    eyebrow: "GIFT CARD",
-    summary: "Give a Riviera Beauty ritual with instant digital delivery.",
-    img: "/img/cosmetic-oil-transparent-bottle-with-stone-2-1-a9599a.png",
-    alt: "Riviera Beauty digital gift card",
-    href: "#gift-booking",
-  },
-];
+// Destino dos cards Group Booking e Gift Card; textos e fotos em siteContent.ts
+const STACK_CARD_LINKS = ["#gift-booking", "#gift-booking"];
 
 export function ServicesConsultationSection() {
+  const { services } = useSiteContent();
   const [consultationMounted, setConsultationMounted] = useState(false);
   const [consultationOpen, setConsultationOpen] = useState(false);
   const [stackOpen, setStackOpen] = useState(false);
@@ -297,12 +283,14 @@ export function ServicesConsultationSection() {
         <div className="rv-services-stage">
           <div className="rv-services-stage__header">
             <h2 className="rv-services-stage__title">
-              <span className="rv-services-stage__title-line rv-services-stage__blur-text">
-                Wash, dry naturally
-              </span>
-              <span className="rv-services-stage__title-line rv-services-stage__blur-text">
-                and walk out the door.
-              </span>
+              {services.title.filter(Boolean).map((line, index) => (
+                <span
+                  key={index}
+                  className="rv-services-stage__title-line rv-services-stage__blur-text"
+                >
+                  {line}
+                </span>
+              ))}
             </h2>
 
             <div className="rv-services-stage__actions">
@@ -313,7 +301,7 @@ export function ServicesConsultationSection() {
                 onFocus={preloadConsultation}
                 onClick={handleOpenConsultation}
               >
-                <span>Discover Your Treatment</span>
+                <span>{services.cta}</span>
                 <ArrowRight size={13} aria-hidden="true" />
               </button>
 
@@ -325,7 +313,7 @@ export function ServicesConsultationSection() {
                 title="Open the complete Riviera Beauty menu on Fresha"
               >
                 <FreshaLogoSvg size={12} />
-                <span>Open Fresha</span>
+                <span>{services.fresha}</span>
               </a>
             </div>
           </div>
@@ -351,10 +339,10 @@ export function ServicesConsultationSection() {
             }}
             aria-label="Group booking and gift cards"
           >
-            {SERVICES_STACK_CARDS.map((card, index) => (
+            {services.cards.map((card, index) => (
               <a
-                key={card.id}
-                href={card.href}
+                key={index}
+                href={STACK_CARD_LINKS[index]}
                 className={`rv-services-stack__card rv-services-stack__card--${index}`}
                 onClick={(e) => {
                   if (!stackOpen && window.matchMedia("(hover: none)").matches) {
@@ -362,8 +350,8 @@ export function ServicesConsultationSection() {
                     setStackOpen(true);
                     return;
                   }
-                  if (card.href.startsWith("#")) {
-                    const id = card.href.slice(1);
+                  if (STACK_CARD_LINKS[index].startsWith("#")) {
+                    const id = STACK_CARD_LINKS[index].slice(1);
                     if (document.getElementById(id)) {
                       e.preventDefault();
                       scrollToSection(id);
@@ -375,8 +363,8 @@ export function ServicesConsultationSection() {
               >
                 <div className="rv-services-stack__media">
                   <img
-                    src={card.img}
-                    alt={card.alt}
+                    src={card.photo.src}
+                    alt={card.photo.alt}
                     className="rv-services-stack__img"
                   />
                 </div>

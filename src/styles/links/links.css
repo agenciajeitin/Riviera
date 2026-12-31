@@ -1,0 +1,330 @@
+/* ============================================================
+   RIVIERA BEAUTY: PÁGINA DE LINKS DA BIO DO INSTAGRAM (/links)
+   A foto fica em um dos espelhos redondos do salão, que acende quando a
+   página abre. O resto fica quieto. Feita primeiro para o celular.
+   Botões: os do site (.rv-services-stage__btn), só com o tamanho ajustado.
+   ============================================================ */
+
+.rv-links {
+  --lk-ink: #382718;
+  --lk-cream: #fff7f0;
+  --lk-wall: #3e3729;
+  --lk-mirror: min(56vw, 224px);
+  /* Largura de cada ripa da parede */
+  --lk-slat: 17px;
+
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--lk-wall);
+  color: var(--lk-ink);
+  font-family: var(--font-montserrat), "Montserrat", Arial, sans-serif;
+  /* E-mail ou palavra comprida quebra em vez de empurrar a página */
+  overflow-wrap: anywhere;
+}
+
+/* Aparece quando a página é puxada além do fim */
+html:has(.rv-links),
+html:has(.rv-links) body {
+  background-color: #3e3729;
+}
+
+.rv-links h1,
+.rv-links h2 {
+  font-family: "Albra Sans", Arial, sans-serif;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+/* ============ PAREDE E ESPELHO ============ */
+.rv-links__wall {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: 24px 24px 56px;
+  overflow: hidden;
+  color: var(--lk-cream);
+  text-align: center;
+}
+
+.rv-links__logo {
+  width: auto;
+  height: 38px;
+}
+
+.rv-links__mirror {
+  position: relative;
+  width: var(--lk-mirror);
+  margin: 32px 0 30px;
+}
+
+.rv-links__mirror img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  background: #6a5d43;
+}
+
+/* A luz sai de trás do espelho e mostra as ripas da parede.
+   O espelho ocupa 23,8% do raio deste círculo */
+.rv-links__light {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  width: 420%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background:
+    radial-gradient(
+      closest-side,
+      #fff6e4 24.2%,
+      rgba(255, 240, 211, 0.82) 25.2%,
+      rgba(250, 226, 182, 0.34) 27.2%,
+      rgba(236, 211, 165, 0) 31%
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(22, 15, 8, 0.52) 0 2px,
+      rgba(255, 238, 206, 0.13) 2px 3px,
+      rgba(255, 238, 206, 0.03) 7px,
+      rgba(22, 15, 8, 0.12) var(--lk-slat)
+    ),
+    radial-gradient(
+      closest-side,
+      #bfa36e 24%,
+      #86724a 29%,
+      #6b5b40 38%,
+      #574b35 54%,
+      #463d2d 78%,
+      #3e3729 100%
+    );
+  -webkit-mask-image: radial-gradient(closest-side, #000 40%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 40%, transparent 100%);
+}
+
+.rv-links__wall h1 {
+  font-size: clamp(42px, 12vw, 54px);
+  line-height: 1;
+}
+
+.rv-links__wall p {
+  max-width: 34ch;
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+/* O espelho acende: é o único movimento da página */
+@media (prefers-reduced-motion: no-preference) {
+  .rv-links__light,
+  .rv-links__mirror img {
+    animation: rv-links-light 1.5s 0.35s cubic-bezier(0.3, 0, 0.2, 1) backwards;
+  }
+
+  .rv-links__mirror img {
+    animation-name: rv-links-face;
+  }
+}
+
+@keyframes rv-links-light {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rv-links-face {
+  from {
+    filter: brightness(0.6);
+  }
+}
+
+/* ============ LINKS ============ */
+.rv-links__sheet {
+  position: relative;
+  flex: 1;
+  margin-top: -30px;
+  padding: 24px 18px 36px;
+  border-radius: 32px 32px 0 0;
+  background: var(--lk-cream);
+}
+
+.rv-links__sheet > * {
+  max-width: 520px;
+  margin-inline: auto;
+}
+
+.rv-links__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.rv-links .rv-links__btn {
+  width: auto;
+  height: 46px;
+  font-size: 14px;
+}
+
+.rv-links .rv-links__list .rv-links__btn {
+  justify-content: flex-start;
+  gap: 14px;
+  width: 100%;
+  height: auto;
+  min-height: 56px;
+  padding: 10px 22px;
+  border-radius: 28px;
+  font-size: 15px;
+  line-height: 1.3;
+  text-align: left;
+  white-space: normal;
+}
+
+.rv-links__label {
+  flex: 1;
+  min-width: 0;
+}
+
+.rv-links__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+}
+
+.rv-links .rv-services-stage__btn--fresha {
+  background: #fff;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* No toque, a cortina sobe só enquanto o dedo está no botão: ao voltar para a
+   página, o último link tocado não fica marcado */
+@media (hover: none) {
+  .rv-links .rv-links__btn:hover:not(:active) {
+    transform: none;
+  }
+
+  .rv-links .rv-links__btn:hover:not(:active)::before {
+    top: 100%;
+  }
+
+  .rv-links .rv-links__btn:active::before {
+    top: 0;
+  }
+
+  .rv-links .rv-services-stage__btn--primary:hover:not(:active) {
+    border-color: var(--lk-ink);
+    color: var(--lk-cream);
+  }
+
+  .rv-links .rv-services-stage__btn--primary:active {
+    border-color: #e2cda8;
+    color: #241910;
+  }
+
+  .rv-links .rv-services-stage__btn--fresha:hover:not(:active) {
+    border-color: rgba(56, 39, 24, 0.2);
+    color: var(--lk-ink);
+    box-shadow: none;
+  }
+
+  .rv-links .rv-services-stage__btn--fresha:active {
+    border-color: var(--lk-ink);
+    color: var(--lk-cream);
+  }
+}
+
+/* ============ MAPA ============ */
+.rv-links__visit {
+  margin-top: 40px;
+}
+
+.rv-links__visit h2 {
+  font-size: 32px;
+  line-height: 1.08;
+}
+
+.rv-links__map {
+  display: block;
+  width: 100%;
+  height: 240px;
+  margin-top: 16px;
+  border: 0;
+  border-radius: 20px;
+  background: #ebe3ce;
+  /* O mapa entra no tom da página */
+  filter: sepia(0.3) saturate(0.8);
+}
+
+.rv-links__place {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  margin-top: 16px;
+}
+
+.rv-links__place address {
+  font-size: 15px;
+  font-style: normal;
+  line-height: 1.5;
+}
+
+.rv-links__place address span {
+  display: block;
+}
+
+/* ============ COMPUTADOR: PAREDE DE UM LADO, LINKS DO OUTRO ============ */
+@media (min-width: 960px) {
+  .rv-links {
+    --lk-mirror: min(25vw, 42vh);
+    --lk-slat: 26px;
+
+    display: grid;
+    grid-template-columns: minmax(0, 47fr) minmax(0, 53fr);
+  }
+
+  .rv-links__wall {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    padding: 40px 80px 40px 40px;
+  }
+
+  .rv-links__logo {
+    height: 52px;
+  }
+
+  .rv-links__mirror {
+    margin: 48px 0 40px;
+  }
+
+  .rv-links__wall h1 {
+    font-size: clamp(48px, 4.6vw, 72px);
+  }
+
+  .rv-links__wall p {
+    font-size: 17px;
+  }
+
+  .rv-links__sheet {
+    display: grid;
+    align-content: center;
+    margin: 0 0 0 -40px;
+    padding: 44px 40px;
+    border-radius: 48px 0 0 48px;
+  }
+
+  .rv-links__sheet > * {
+    width: 100%;
+  }
+}

@@ -254,6 +254,15 @@
   flex: none;
 }
 
+/* No celular, um texto mais largo que a tela quebra a linha em vez de cortar */
+@media (max-width: 767px) {
+  .rv-reviews__eyebrow,
+  .rv-reviews__heading-line {
+    white-space: normal;
+    text-wrap: balance;
+  }
+}
+
 /* ============ TABLET E COMPUTADOR: CARDS ESPALHADOS POR CIMA DO FUNDO ============ */
 @media screen and (min-width: 768px) and (prefers-reduced-motion: no-preference) {
   .rv-reviews {
